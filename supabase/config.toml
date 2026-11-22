@@ -1,0 +1,58 @@
+project_id = "pagar-book-phase1"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 17
+
+[db.migrations]
+enabled = true
+
+[db.seed]
+enabled = false
+
+[studio]
+enabled = true
+port = 54323
+
+[local_smtp]
+enabled = true
+port = 54325
+
+[auth]
+enabled = true
+# site_url: The HTTPS URL of your Supabase project. This is used in email verification
+# links that employees receive. Email clients need an HTTPS URL they can navigate to.
+# The deep-link redirect will be handled via the redirect_to parameter in the Edge Function.
+site_url = "https://ejcfjqxjogcnuwygrmds.supabase.co"
+# Additional redirect URLs: Include the mobile deep-link scheme for Android app callback.
+# After email verification at site_url, Supabase redirects to this deep-link URI, which
+# triggers the Android intent and opens the Workforce app with the auth session.
+additional_redirect_urls = ["com.example.workforce://auth/callback"]
+jwt_expiry = 3600
+enable_signup = false
+minimum_password_length = 12
+
+[auth.email]
+enable_signup = false
+# Require email confirmation to prevent account takeover attacks
+double_confirm_changes = true
+enable_confirmations = true
+# Require reauthentication before password changes for security
+secure_password_change = true
+
+[functions.invite-employee]
+# The function verifies getUser(JWT) itself, supporting modern signing keys.
+verify_jwt = false
+
+[functions.generate-payslip]
+# getUser(JWT) plus caller-context RPC authorization runs before every private object lookup.
+verify_jwt = false
+static_files = ["./functions/generate-payslip/fonts/*"]

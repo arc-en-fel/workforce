@@ -1,0 +1,23 @@
+﻿{
+  "isolated_test_workspace": true,
+  "company_id": "",
+  "accounts": {
+    "admin": {
+      "email": "",
+      "password": ""
+    },
+    "manager": {
+      "email": "",
+      "password": ""
+    },
+    "employee": {
+      "email": "",
+      "password": ""
+    }
+  },
+  "test_location": {
+    "latitude": null,
+    "longitude": null
+  },
+  "notes": "Use only authorized test accounts in an isolated test company. Do not enter real employee credentials. Set location to an explicitly authorized test workplace. Never commit the filled *.local.json file."
+}

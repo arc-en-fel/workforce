@@ -1,0 +1,86 @@
+# PagarBook Test Database Connection Configuration
+# ===================================================
+# Status: SETUP INSTRUCTIONS PROVIDED
+# Created: 2026-11-20
+# 
+# This database is for isolated testing of migrations and SQL suites.
+# IMPORTANT: This is NOT the production database. Use for local development testing only.
+#
+# QUICK START - Docker (Windows/PowerShell)
+# ==========================================
+# From project root, run:
+#   
+#   .\\.agents\\setup-docker-db.ps1
+#
+# This automated script will:
+#   ✓ Check Docker is running
+#   ✓ Pull PostgreSQL 17 image
+#   ✓ Create isolated test container
+#   ✓ Verify database is ready
+#   ✓ Save connection details
+#
+# After setup, this file will be updated with connection details.
+#
+# MANUAL SETUP OPTIONS
+# ====================
+#
+# Option 1: Docker (Manual Commands)
+# -----------------------------------
+# 1. Ensure Docker Desktop is running
+# 2. Create container:
+#    docker run --name pagar-postgres-test ^
+#      -e POSTGRES_USER=pagar_user ^
+#      -e POSTGRES_PASSWORD=pagar_test_password ^
+#      -e POSTGRES_DB=pagar_test ^
+#      -p 5432:5432 -d postgres:17
+#
+# 3. Wait ~10 seconds for startup
+# 4. Verify connection:
+#    docker exec -it pagar-postgres-test psql -U pagar_user -d pagar_test -c "SELECT version();"
+#
+# Option 2: PostgreSQL Native (Windows)
+# ----------------------------------------
+# 1. Download: https://www.postgresql.org/download/windows/
+# 2. Install PostgreSQL 17
+#    - Port: 5432
+#    - Remember superuser password
+# 3. Create test database:
+#    createdb -U postgres pagar_test
+# 4. Update connection below
+#
+# Option 3: PostgreSQL Native (macOS/Linux)
+# -------------------------------------------
+# 1. Install PostgreSQL 17: brew install postgresql@17
+# 2. Start service: brew services start postgresql@17
+# 3. Create test database:
+#    createdb -U $(whoami) pagar_test
+# 4. Update connection below
+#
+# EXPECTED CONNECTION STRING
+# ===========================
+# PostgreSQL://pagar_user:pagar_test_password@localhost:5432/pagar_test
+#
+# DATABASE REQUIREMENTS
+# ======================
+# ✓ PostgreSQL 17
+# ✓ Database Name: pagar_test (or custom in DB_NAME)
+# ✓ Username: pagar_user (or custom in DB_USER)
+# ✓ Port: 5432 (or custom in DB_PORT)
+# ✓ CLEAN/EMPTY instance (no prior PagarBook data)
+# ✓ Ready for migrations from supabase/migrations/
+#
+# VERIFICATION
+# =============
+# After setup, verify with:
+#   node .agents/verify-db.js
+#
+# Or manually:
+#   psql -h localhost -p 5432 -U pagar_user -d pagar_test -c "SELECT version();"
+#   psql -h localhost -p 5432 -U pagar_user -d pagar_test -c "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='public';"
+#
+# DATABASE STATUS
+# ================
+# ACTIVE - Docker container pagar-postgres-test running
+# Connection: PostgreSQL://pagar_user:pagar_test_password@localhost:5432/pagar_test
+# Container: cdaaef3791b9
+# Status: Up 33+ minutes

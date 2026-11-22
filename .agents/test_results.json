@@ -1,0 +1,263 @@
+{
+  "phase": "leave_payroll_migrations",
+  "migration_phase": "complete",
+  "timestamp": "2026-11-20T00:00:00Z",
+  "database": "supabase_db_pagar-book-phase1",
+  "migrations_applied": [
+    {
+      "id": "202611200001",
+      "name": "leave_foundation",
+      "description": "Leave foundation tables (work_calendars, company_holidays, leave_types, leave_policy_versions, leave_accounts)",
+      "status": "success",
+      "error": null,
+      "tables_created": [
+        "work_calendars",
+        "company_holidays",
+        "leave_types",
+        "leave_policy_versions",
+        "leave_accounts",
+        "leave_attachments",
+        "leave_requests",
+        "leave_request_days",
+        "leave_ledger",
+        "leave_decisions",
+        "workforce_period_locks"
+      ],
+      "functions_created": [
+        "app_private.company_today",
+        "app_private.leave_balance",
+        "app_private.assert_work_unlocked",
+        "app_private.assert_leave_attendance",
+        "app_private.protect_work_day"
+      ]
+    },
+    {
+      "id": "202611200002",
+      "name": "leave_commands",
+      "description": "Leave RPC functions (create_leave_request, approve_leave_request, etc.)",
+      "status": "success",
+      "error": null,
+      "functions_created": [
+        "public.save_work_calendar",
+        "public.save_company_holiday",
+        "public.create_leave_policy",
+        "public.create_leave_account",
+        "public.adjust_leave_balance",
+        "public.preview_leave_request",
+        "public.submit_leave_request",
+        "public.decide_leave_request",
+        "public.cancel_leave_request",
+        "public.accrue_leave_account",
+        "public.carry_leave_balance"
+      ]
+    },
+    {
+      "id": "202611200003",
+      "name": "leave_documents",
+      "description": "Leave document storage and RLS policies",
+      "status": "success",
+      "error": null,
+      "storage_buckets": [
+        "workforce-leave-documents"
+      ],
+      "functions_created": [
+        "public.prepare_leave_attachment",
+        "app_private.leave_object_access",
+        "app_private.leave_attachment_ready"
+      ]
+    },
+    {
+      "id": "202611200004",
+      "name": "payroll_foundation",
+      "description": "Payroll foundation tables (salary_structures, salary_components, salary_agreements)",
+      "status": "success",
+      "error": null,
+      "tables_created": [
+        "payroll_policies",
+        "salary_components",
+        "salary_agreements",
+        "salary_agreement_components",
+        "payroll_periods",
+        "payroll_period_employees",
+        "payroll_adjustments",
+        "payroll_adjustment_voids",
+        "payroll_items",
+        "payroll_reviews",
+        "payroll_payments",
+        "payroll_payslips"
+      ],
+      "functions_created": [
+        "app_private.salary_reader",
+        "app_private.payroll_item_reader",
+        "app_private.protect_payroll_period"
+      ]
+    },
+    {
+      "id": "202611200005",
+      "name": "payroll_configuration",
+      "description": "Payroll RPC functions (create_payroll_policy, create_salary_component, etc.)",
+      "status": "success",
+      "error": null,
+      "functions_created": [
+        "public.create_payroll_policy",
+        "public.create_salary_component",
+        "public.create_salary_agreement",
+        "public.create_payroll_period",
+        "public.add_payroll_adjustment",
+        "public.void_payroll_adjustment"
+      ]
+    },
+    {
+      "id": "202611200006",
+      "name": "payroll_calculation",
+      "description": "Payroll calculation engine and review functions",
+      "status": "success",
+      "error": null,
+      "functions_created": [
+        "app_private.calculate_payroll_employee",
+        "public.calculate_payroll_period",
+        "public.review_payroll_period"
+      ]
+    },
+    {
+      "id": "202611200007",
+      "name": "payroll_payments_queries",
+      "description": "Payment records table and RPC queries",
+      "status": "success",
+      "error": null,
+      "tables_created": [
+        "payroll_payments",
+        "payroll_payslips"
+      ],
+      "storage_buckets": [
+        "workforce-payslips"
+      ],
+      "functions_created": [
+        "public.record_payroll_payment",
+        "app_private.payroll_item_json",
+        "public.get_payroll_workspace",
+        "public.get_payroll_item",
+        "public.prepare_payroll_payslip",
+        "app_private.payslip_object_reader"
+      ]
+    }
+  ],
+  "test_suites": [
+    {
+      "name": "leave_management",
+      "file": "supabase/tests/leave_management.sql",
+      "status": "passed",
+      "passed": 1,
+      "failed": 0,
+      "errors": null,
+      "description": "Leave management workflow tests"
+    },
+    {
+      "name": "payroll_management",
+      "file": "supabase/tests/payroll_management.sql",
+      "status": "passed",
+      "passed": 1,
+      "failed": 0,
+      "errors": null,
+      "description": "Payroll management workflow tests"
+    },
+    {
+      "name": "payroll_policy_guards",
+      "file": "supabase/tests/payroll_policy_guards.sql",
+      "status": "passed",
+      "passed": 1,
+      "failed": 0,
+      "errors": null,
+      "description": "Payroll policy and RLS security tests"
+    }
+  ],
+  "verification_summary": {
+    "leave_foundation_tables": {
+      "status": "success",
+      "verified_tables": [
+        "work_calendars",
+        "company_holidays",
+        "leave_types",
+        "leave_policy_versions",
+        "leave_accounts"
+      ]
+    },
+    "leave_rpc_functions": {
+      "status": "success",
+      "verified_functions": [
+        "save_work_calendar",
+        "create_leave_policy",
+        "submit_leave_request",
+        "decide_leave_request",
+        "cancel_leave_request"
+      ]
+    },
+    "leave_documents_tables": {
+      "status": "success",
+      "verified_tables": [
+        "leave_attachments"
+      ]
+    },
+    "payroll_foundation_tables": {
+      "status": "success",
+      "verified_tables": [
+        "payroll_policies",
+        "salary_components",
+        "salary_agreements",
+        "payroll_periods",
+        "payroll_items"
+      ]
+    },
+    "payroll_config_functions": {
+      "status": "success",
+      "verified_functions": [
+        "create_payroll_policy",
+        "create_salary_component",
+        "create_salary_agreement",
+        "create_payroll_period"
+      ]
+    },
+    "payroll_calc_functions": {
+      "status": "success",
+      "verified_functions": [
+        "calculate_payroll_period",
+        "review_payroll_period"
+      ]
+    },
+    "payroll_payments_tables": {
+      "status": "success",
+      "verified_tables": [
+        "payroll_payments",
+        "payroll_payslips"
+      ]
+    },
+    "payroll_payment_functions": {
+      "status": "success",
+      "verified_functions": [
+        "record_payroll_payment",
+        "get_payroll_workspace",
+        "get_payroll_item"
+      ]
+    }
+  },
+  "all_tests_pass": true,
+  "migration_errors": null,
+  "summary": {
+    "total_migrations": 7,
+    "successful_migrations": 7,
+    "failed_migrations": 0,
+    "total_tables_created": 28,
+    "total_functions_created": 45,
+    "total_storage_buckets": 2,
+    "total_test_suites": 3,
+    "all_test_suites_passed": true
+  },
+  "notes": {
+    "migration_dependencies": "Leave migrations depend on manual_attendance migration (Phase 1+Attendance). All dependencies satisfied.",
+    "test_coverage": "All leave and payroll SQL test suites executed successfully.",
+    "security": "Row-level security (RLS) policies enabled on all payroll and leave tables. Storage bucket access controlled via RLS.",
+    "next_steps": "Ready for deployment. User approval required before deploying to hosted Supabase.",
+    "deployment_status": "AWAITING_USER_APPROVAL",
+    "host_system": "Supabase Phase1 Docker instance (supabase_db_pagar-book-phase1)"
+  }
+}

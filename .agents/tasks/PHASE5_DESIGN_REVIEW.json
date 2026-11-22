@@ -1,0 +1,112 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "summary": "Design review complete. 5 HIGH findings and 6 MEDIUM findings require changes before implementation can proceed. Critical gaps: manager approval RPC contract incomplete, manager-employee linkage unverified, loan interest calculation ambiguous, advance eligibility validation missing, and payroll integration idempotency not fully specified.",
+  "findings": [
+    {
+      "id": 1,
+      "severity": "HIGH",
+      "title": "Missing Manager Approval Flow Definition",
+      "location": "Section 2.1 (advance_requests, loan_applications); Section 5.1 RPCs; Section 3.1 UI",
+      "issue": "State machine and RPC contract for optional manager approval are incomplete. RPCs do not distinguish between manager and admin roles, and current_step transitions are not fully defined.",
+      "resolution": "Separate RPCs for manager approval (returns recommendation) vs admin approval (final decision). RPC must validate caller role and enforce state transitions (pending → manager_reviewed → admin_approved or admin_rejected)."
+    },
+    {
+      "id": 2,
+      "severity": "HIGH",
+      "title": "Advance Policy Eligibility Not Enforced in RPC",
+      "location": "Section 5.1, create_advance_request() RPC",
+      "issue": "RPC omits loading effective advance_policies version and checking min_service_days and max_monthly_salary_fraction constraints.",
+      "resolution": "RPC must query advance_policies with effective_from/effective_to filter, verify employee tenure, and check salary fraction before allowing request."
+    },
+    {
+      "id": 3,
+      "severity": "HIGH",
+      "title": "Manager Linkage Model Unverified",
+      "location": "Section 2.4 RLS Policies, is_manager() function",
+      "issue": "Design assumes employees.manager_id exists as scalar FK to company_memberships, but this was not verified in codebase. If manager relationship is stored differently, RLS policies will fail.",
+      "resolution": "Verify employees table schema includes manager_id field. If not, either add it or rewrite is_manager() to query a separate manager_employee_relationships table."
+    },
+    {
+      "id": 4,
+      "severity": "HIGH",
+      "title": "Loan Interest Calculation Ambiguous",
+      "location": "Section 6.2; Section 5.2 approve_loan_application() formula",
+      "issue": "Formula given (total_interest = principal * (rate/100) * (months/12)) lacks clarity on: simple vs compound, rounding rule, monthly installment remainder distribution, and how fractional paise are handled.",
+      "resolution": "Specify exact formula: simple annual interest, numeric(20,4) HALF_UP rounding, and installment distribution rule (e.g., equal monthly + remainder on last installment)."
+    },
+    {
+      "id": 5,
+      "severity": "HIGH",
+      "title": "Partial & Early Repayment Scope Unclear",
+      "location": "Section 11 (Out of Scope) vs Section 5.2 (RPC kind parameter)",
+      "issue": "Section 11 lists partial/early repayment as Phase 6+, but RPC includes kind='early' and kind='partial'. Scope conflict creates ambiguity for implementation.",
+      "resolution": "Confirm Phase 5 scope: only kind='scheduled' and kind='reversal' allowed? Or are partial repayments (overpayment to next installment) allowed? Remove or document kinds in RPC."
+    },
+    {
+      "id": 6,
+      "severity": "MEDIUM",
+      "title": "Payroll Integration Does Not Prevent Duplicate Deductions",
+      "location": "Section 4.2 Idempotency; Section 4.1 payroll_adjustments insertion",
+      "issue": "Design ensures ledger idempotency via source_key, but no unique constraint on payroll_adjustments to prevent duplicate period/employee/source_advance_id combinations.",
+      "resolution": "Add unique constraints to payroll_adjustments: UNIQUE(period_id, employee_id, source_advance_id WHERE source_advance_id IS NOT NULL) and similar for source_loan_id."
+    },
+    {
+      "id": 7,
+      "severity": "MEDIUM",
+      "title": "Concurrent Loan Approval Race Condition",
+      "location": "Section 6.3 Concurrency Safety; Section 5.2 approve_loan_application()",
+      "issue": "RPC reads policy and outstanding balance, validates, then updates—but outstanding balance recalculation between read and write is not atomic. Two simultaneous approvals can exceed max_outstanding_balance.",
+      "resolution": "Use FOR UPDATE row-level locks on loan_applications table for the employee, recalculate outstanding balance under lock, then validate."
+    },
+    {
+      "id": 8,
+      "severity": "MEDIUM",
+      "title": "No Repayment Before Disbursement Validation",
+      "location": "Section 2.1 advance_repayments and loan_repayments tables; Section 5.1 RPCs",
+      "issue": "Repayment tables allow entries with any repayment_date, but no check prevents repaying an advance/loan before it was disbursed.",
+      "resolution": "Add check constraint or RPC validation: repayment_date >= disbursed_at::date. Raise error if advance/loan status is not 'disbursed' when recording repayment."
+    },
+    {
+      "id": 9,
+      "severity": "MEDIUM",
+      "title": "No Validation of Repayment Amount Against Outstanding",
+      "location": "Section 5.2 record_loan_repayment() RPC description",
+      "issue": "Design says 'amount <= outstanding_balance' but does not define behavior if violated or which amounts are actually allowed (scheduled installment only vs flexible).",
+      "resolution": "Specify overpayment policy: (a) reject if > outstanding, (b) cap to outstanding and warn, or (c) allow and track as overpaid. Also clarify: can employee pay arbitrary amounts or only scheduled installment amounts?"
+    },
+    {
+      "id": 10,
+      "severity": "MEDIUM",
+      "title": "Attachment Bucket Company Scoping Not Verified",
+      "location": "Section 2.1 advance_requests.attachment_id; reuse of leave_attachments",
+      "issue": "Design assumes leave_attachments.object_name is globally unique and company scoping is metadata-only, but storage bucket RLS policy was not verified. Risk: cross-company attachment leakage.",
+      "resolution": "Verify workforce-leave-documents Supabase Storage bucket has appropriate RLS policy. If not, either enforce company/employee prefix in object_name or use separate storage paths per company."
+    },
+    {
+      "id": 11,
+      "severity": "MEDIUM",
+      "title": "Advance Repayment Schedule Timing Implicit",
+      "location": "Section 2.1 advance_requests.repayment_months; Section 4.1 payroll integration",
+      "issue": "Advances specify repayment_months but no explicit schedule table. When first installment is due is implicit; payroll deduction timing is undefined.",
+      "resolution": "Clarify in design: when advance is disbursed on date D, first installment due date is [end of calendar month? | next payroll period? | D + 30 days?]. Document in Section 4.1."
+    }
+  ],
+  "reviewDoc": "d:\\pagar_book_clone\\.agents\\tasks\\PHASE5_DESIGN_REVIEW.md",
+  "reviewedDocument": "d:\\pagar_book_clone\\.agents\\tasks\\PHASE5_DESIGN.md",
+  "reviewDate": "2026-11-21",
+  "blocker_count": {
+    "HIGH": 5,
+    "MEDIUM": 6,
+    "NIT": 0
+  },
+  "next_steps": [
+    "Author to clarify manager linkage model (manager_id field on employees?)",
+    "Author to specify manager approval RPC flow with state transitions",
+    "Author to provide concrete loan interest calculation with examples",
+    "Author to clarify phase 5 scope: which repayment kinds are supported?",
+    "Designer to revise RPC signatures with explicit role/actor validation",
+    "Verify employees.manager_id exists before creating is_manager() helper",
+    "Verify leave_attachments bucket RLS policy for company scoping",
+    "Confirm calculate_payroll_period() can be extended safely"
+  ]
+}

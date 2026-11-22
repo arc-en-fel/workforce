@@ -1,0 +1,15 @@
+{
+  "name": "workledger-database-validation",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node validate.mjs",
+    "test:native": "node validate-native.mjs",
+    "test:server": "node validate-server.mjs",
+    "test:supabase": "node validate-supabase.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.5.15",
+    "pg": "^8.23.1"
+  }
+}

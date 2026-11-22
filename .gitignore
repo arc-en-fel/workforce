@@ -1,0 +1,30 @@
+# Credentials and machine-specific configuration
+.env
+.env.*
+!.env.example
+**/config/local.json
+**/config/*.local.json
+**/key.properties
+**/*.jks
+**/*.keystore
+**/*.p12
+**/*.mobileprovision
+**/local.properties
+.supabase/
+supabase/.temp/
+supabase/.branches/
+# Build and editor output
+**/.dart_tool/
+**/build/
+**/.gradle/
+**/.idea/
+**/*.iml
+**/node_modules/
+**/coverage/
+**/Pods/
+**/.flutter-plugins-dependencies
+.tools/
+.validation/
+*.log
+Thumbs.db
+.DS_Store
