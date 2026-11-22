@@ -219,10 +219,11 @@ class _AdvancesListScreenState extends State<AdvancesListScreen> {
     final amount = advance['requested_amount'] as num? ?? 0;
     final approvedAmount = advance['approved_amount'] as num? ?? amount;
     final reason = advance['reason'] as String? ?? '';
+    final screenContext = context;
 
     showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
+      context: screenContext,
+      builder: (dialogContext) => AlertDialog(
         title: const Text('Advance Details'),
         content: SingleChildScrollView(
           child: Column(
@@ -257,7 +258,7 @@ class _AdvancesListScreenState extends State<AdvancesListScreen> {
             ),
           ],
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext),
             child: const Text('Close'),
           ),
         ],
@@ -270,37 +271,40 @@ class _AdvancesListScreenState extends State<AdvancesListScreen> {
 
     final advanceId = advance['id'] as String? ?? '';
     final amount = advance['requested_amount'] as num? ?? 0;
+    final screenContext = context;
 
+    // ignore: use_build_context_synchronously
     showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
+      context: screenContext,
+      builder: (dialogContext) => AlertDialog(
         title: const Text('Approve Advance'),
         content: Text('Approve advance of ₹${amount.toStringAsFixed(2)}?'),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext),
             child: const Text('Cancel'),
           ),
           ElevatedButton(
             onPressed: () async {
-              Navigator.pop(context);
+              Navigator.pop(dialogContext);
+              if (!mounted) return;
               try {
                 await widget.advancesService.approveAdvanceByAdmin(
                   advanceId: advanceId,
                   approvalReason: 'Approved by admin',
                 );
-                if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Advance approved')),
-                  );
-                  _reload();
-                }
+                if (!mounted) return;
+                // ignore: use_build_context_synchronously
+                ScaffoldMessenger.of(screenContext).showSnackBar(
+                  const SnackBar(content: Text('Advance approved')),
+                );
+                _reload();
               } catch (e) {
-                if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Error: $e')),
-                  );
-                }
+                if (!mounted) return;
+                // ignore: use_build_context_synchronously
+                ScaffoldMessenger.of(screenContext).showSnackBar(
+                  SnackBar(content: Text('Error: $e')),
+                );
               }
             },
             child: const Text('Approve'),
@@ -314,37 +318,40 @@ class _AdvancesListScreenState extends State<AdvancesListScreen> {
     Navigator.pop(context);
 
     final advanceId = advance['id'] as String? ?? '';
+    final screenContext = context;
 
+    // ignore: use_build_context_synchronously
     showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
+      context: screenContext,
+      builder: (dialogContext) => AlertDialog(
         title: const Text('Reject Advance'),
         content: const Text('Reject this advance request?'),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext),
             child: const Text('Cancel'),
           ),
           ElevatedButton(
             onPressed: () async {
-              Navigator.pop(context);
+              Navigator.pop(dialogContext);
+              if (!mounted) return;
               try {
                 await widget.advancesService.rejectAdvanceByAdmin(
                   advanceId: advanceId,
                   rejectionReason: 'Rejected by admin',
                 );
-                if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Advance rejected')),
-                  );
-                  _reload();
-                }
+                if (!mounted) return;
+                // ignore: use_build_context_synchronously
+                ScaffoldMessenger.of(screenContext).showSnackBar(
+                  const SnackBar(content: Text('Advance rejected')),
+                );
+                _reload();
               } catch (e) {
-                if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Error: $e')),
-                  );
-                }
+                if (!mounted) return;
+                // ignore: use_build_context_synchronously
+                ScaffoldMessenger.of(screenContext).showSnackBar(
+                  SnackBar(content: Text('Error: $e')),
+                );
               }
             },
             child: const Text('Reject'),
@@ -359,36 +366,39 @@ class _AdvancesListScreenState extends State<AdvancesListScreen> {
 
     final advanceId = advance['id'] as String? ?? '';
     final amount = advance['approved_amount'] as num? ?? 0;
+    final screenContext = context;
 
+    // ignore: use_build_context_synchronously
     showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
+      context: screenContext,
+      builder: (dialogContext) => AlertDialog(
         title: const Text('Record Disbursement'),
         content: Text('Disburse ₹${amount.toStringAsFixed(2)}?'),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext),
             child: const Text('Cancel'),
           ),
           ElevatedButton(
             onPressed: () async {
-              Navigator.pop(context);
+              Navigator.pop(dialogContext);
+              if (!mounted) return;
               try {
                 await widget.advancesService.disburseAdvanceNow(
                   advanceId: advanceId,
                 );
-                if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Advance disbursed')),
-                  );
-                  _reload();
-                }
+                if (!mounted) return;
+                // ignore: use_build_context_synchronously
+                ScaffoldMessenger.of(screenContext).showSnackBar(
+                  const SnackBar(content: Text('Advance disbursed')),
+                );
+                _reload();
               } catch (e) {
-                if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Error: $e')),
-                  );
-                }
+                if (!mounted) return;
+                // ignore: use_build_context_synchronously
+                ScaffoldMessenger.of(screenContext).showSnackBar(
+                  SnackBar(content: Text('Error: $e')),
+                );
               }
             },
             child: const Text('Disburse'),

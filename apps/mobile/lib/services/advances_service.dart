@@ -1,5 +1,3 @@
-/// Service layer for Salary Advances (Phase 5)
-library advances_service;
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';

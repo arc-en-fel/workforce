@@ -1,5 +1,3 @@
-/// Salary Advance Models for Phase 5
-library advance;
 
 /// Status enum for advance requests
 enum AdvanceStatus {

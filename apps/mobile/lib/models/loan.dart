@@ -1,5 +1,3 @@
-/// Employee Loan Models for Phase 5
-library loan;
 
 /// Status enum for loan applications
 enum LoanStatus {

@@ -1,5 +1,3 @@
-/// Service layer for Employee Loans (Phase 5)
-library loans_service;
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';

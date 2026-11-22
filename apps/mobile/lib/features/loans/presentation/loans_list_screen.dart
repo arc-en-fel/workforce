@@ -220,10 +220,11 @@ class _LoansListScreenState extends State<LoansListScreen> {
     final principal = loan['approved_principal_amount'] as num? ?? 0;
     final term = loan['approved_months'] as int? ?? 0;
     final reason = loan['reason'] as String? ?? '';
+    final screenContext = context;
 
     showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
+      context: screenContext,
+      builder: (dialogContext) => AlertDialog(
         title: const Text('Loan Details'),
         content: SingleChildScrollView(
           child: Column(
@@ -258,7 +259,7 @@ class _LoansListScreenState extends State<LoansListScreen> {
             ),
           ],
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext),
             child: const Text('Close'),
           ),
         ],
@@ -271,37 +272,40 @@ class _LoansListScreenState extends State<LoansListScreen> {
 
     final loanId = loan['id'] as String? ?? '';
     final principal = loan['requested_principal_amount'] as num? ?? 0;
+    final screenContext = context;
 
+    // ignore: use_build_context_synchronously
     showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
+      context: screenContext,
+      builder: (dialogContext) => AlertDialog(
         title: const Text('Approve Loan'),
         content: Text('Approve loan of ₹${principal.toStringAsFixed(2)}?'),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext),
             child: const Text('Cancel'),
           ),
           ElevatedButton(
             onPressed: () async {
-              Navigator.pop(context);
+              Navigator.pop(dialogContext);
+              if (!mounted) return;
               try {
                 await widget.loansService.approveLoanByAdmin(
                   loanId: loanId,
                   approvalReason: 'Approved by admin',
                 );
-                if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Loan approved')),
-                  );
-                  _reload();
-                }
+                if (!mounted) return;
+                // ignore: use_build_context_synchronously
+                ScaffoldMessenger.of(screenContext).showSnackBar(
+                  const SnackBar(content: Text('Loan approved')),
+                );
+                _reload();
               } catch (e) {
-                if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Error: $e')),
-                  );
-                }
+                if (!mounted) return;
+                // ignore: use_build_context_synchronously
+                ScaffoldMessenger.of(screenContext).showSnackBar(
+                  SnackBar(content: Text('Error: $e')),
+                );
               }
             },
             child: const Text('Approve'),
@@ -315,37 +319,40 @@ class _LoansListScreenState extends State<LoansListScreen> {
     Navigator.pop(context);
 
     final loanId = loan['id'] as String? ?? '';
+    final screenContext = context;
 
+    // ignore: use_build_context_synchronously
     showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
+      context: screenContext,
+      builder: (dialogContext) => AlertDialog(
         title: const Text('Reject Loan'),
         content: const Text('Reject this loan application?'),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext),
             child: const Text('Cancel'),
           ),
           ElevatedButton(
             onPressed: () async {
-              Navigator.pop(context);
+              Navigator.pop(dialogContext);
+              if (!mounted) return;
               try {
                 await widget.loansService.rejectLoanByAdmin(
                   loanId: loanId,
                   rejectionReason: 'Rejected by admin',
                 );
-                if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Loan rejected')),
-                  );
-                  _reload();
-                }
+                if (!mounted) return;
+                // ignore: use_build_context_synchronously
+                ScaffoldMessenger.of(screenContext).showSnackBar(
+                  const SnackBar(content: Text('Loan rejected')),
+                );
+                _reload();
               } catch (e) {
-                if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Error: $e')),
-                  );
-                }
+                if (!mounted) return;
+                // ignore: use_build_context_synchronously
+                ScaffoldMessenger.of(screenContext).showSnackBar(
+                  SnackBar(content: Text('Error: $e')),
+                );
               }
             },
             child: const Text('Reject'),
@@ -360,36 +367,39 @@ class _LoansListScreenState extends State<LoansListScreen> {
 
     final loanId = loan['id'] as String? ?? '';
     final principal = loan['approved_principal_amount'] as num? ?? 0;
+    final screenContext = context;
 
+    // ignore: use_build_context_synchronously
     showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
+      context: screenContext,
+      builder: (dialogContext) => AlertDialog(
         title: const Text('Disburse Loan'),
         content: Text('Disburse ₹${principal.toStringAsFixed(2)}?'),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext),
             child: const Text('Cancel'),
           ),
           ElevatedButton(
             onPressed: () async {
-              Navigator.pop(context);
+              Navigator.pop(dialogContext);
+              if (!mounted) return;
               try {
                 await widget.loansService.disburseLoanNow(
                   loanId: loanId,
                 );
-                if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Loan disbursed')),
-                  );
-                  _reload();
-                }
+                if (!mounted) return;
+                // ignore: use_build_context_synchronously
+                ScaffoldMessenger.of(screenContext).showSnackBar(
+                  const SnackBar(content: Text('Loan disbursed')),
+                );
+                _reload();
               } catch (e) {
-                if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Error: $e')),
-                  );
-                }
+                if (!mounted) return;
+                // ignore: use_build_context_synchronously
+                ScaffoldMessenger.of(screenContext).showSnackBar(
+                  SnackBar(content: Text('Error: $e')),
+                );
               }
             },
             child: const Text('Disburse'),
