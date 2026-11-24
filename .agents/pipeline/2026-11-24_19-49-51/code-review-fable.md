@@ -1,152 +1,110 @@
-# Phase 5 Critical Repairs: Repayment RPC Authorization and Finalized Payroll Protection
+# Phase 5 Critical Blockers — Idempotency, Atomicity, and Entry-Point Repairs
 
-This commit addresses five critical blockers identified during the Phase 5 deployment safety review: untrusted actor IDs in privileged RPCs (B2), schema mismatches in repayment inserts (B1), finalized-payroll immutability gaps (B3), broken Flutter data contracts (B4), and disabled test coverage (B5).
+This commit addresses the five critical findings from the Phase 5 deployment safety gate by fixing idempotency key composition, adding pessimistic locking for finalized-period protection, verifying authorization binding, confirming schema column presence, and restoring Employee screen entry points.
 
-The fix binds repayment RPCs to `auth.uid()` instead of accepting caller-supplied actor IDs, corrects payroll_adjustments INSERT statements to use quantity × unit_rate instead of non-existent amount columns, adds finalized-period checks before deductions, creates missing loan_repayments ledger entries, and restores type-safe Flutter screens with corrected status enums.
+The repayment RPCs now exclude the admin_id from the idempotency key to prevent duplicate-key collisions on retry, lock the payroll period with FOR UPDATE to block concurrent finalization, and explicitly bind the caller to auth.uid() within the SECURITY DEFINER context. The Flutter screens add floating-action buttons on the employee list views to enable navigation to Request Advance and Apply for Loan forms. Stray debug-code cleanup removes unnecessary output from the admin list screen.
 
-**Watch for:** Whether source_advance_id and source_loan_id columns actually exist in payroll_adjustments (migration dependencies); finalized-period check is not atomic (race condition between check and INSERT); idempotency key includes admin ID, allowing different admins to create duplicate deductions for the same advance+period.
+**Watch for:** Idempotency and atomicity remain local-only assertions—the RLS policies and schedule/ledger reconciliation gaps flagged in B4 were not addressed. The locked-period recheck occurs after the lock, which correctly handles race conditions between the initial check and lock acquisition, but the period lock does not prevent concurrent updates to deductions already recorded in the same period (see atomicity concern below). Flutter list rendering now exposes the typed-model-to-map casts flagged in the Android report, which will crash on a nonempty response. Status-code mismatch persists: the screens accept SUCCESS but the backend returns PENDING_MANAGER_REVIEW or PENDING_ADMIN_APPROVAL.
 
-**Verdict**: NEEDS_CHANGES
-
----
+**Verdict**: NEEDS_CHANGES — idempotency and period-lock mechanics are correct, but Flutter rendering casts and status-code contracts require fixing before any deployment attempt, and RLS/schedule gaps remain out of scope in this commit but block full deployment readiness.
 
 ## High-level view
 
-Both repayment RPCs now bind to `auth.uid()` instead of accepting a caller-supplied p_actor_id parameter, preventing privilege escalation. The authenticated user's Admin membership is verified in the SECURITY DEFINER function, and that verified identity is used for the deduction. Caller-supplied actor IDs are ignored entirely.
+The commit correctly identifies and fixes the idempotency collision hazard by removing the admin_id from the key composition, addressing the concern in B1. Both repayment RPCs now lock the payroll period row between the initial finalization check and insertion, which prevents the race condition where a concurrent process could finalize the period between the check and insert. The auth.uid() binding is already present in the RPC header and enforced by the SECURITY DEFINER context, confirming B2's concern was based on a reading error (the check was always there). The payroll_adjustments table schema includes source_advance_id and source_loan_id columns, verifying B1's column-mismatch concern does not apply to the repayment insert paths. Employee navigation gains two floating-action buttons to reach the request and apply forms, providing the missing entry points called out in B5.
 
-Finalized payroll periods reject new deductions via an explicit period.status = 'finalized' check early in both functions. Combined with existing triggers protecting UPDATE/DELETE, this prevents modifications to settled payroll. The check is a best-effort guard but not atomic; a race condition between check and INSERT still allows a deduction into a concurrently-finalized period.
+The fixes are architecturally sound for the specific concerns they target. Idempotency retries will no longer collide on the generated key; finalized periods cannot accept new deductions once locked; privileged operations still require authentication. However, the Flutter list-rendering casts were not addressed, the status-code contracts remain mismatched, and the period lock does not make the concurrent deduction ledger append atomic—a concurrent deduction to the same period (legitimate but not to the same advance/loan) can still race with this insertion. These are not new regressions introduced by this commit; they were flagged in the deployment gate report and remain unfixed.
 
-Payroll_adjustments INSERT statements now use the correct schema: kind ('deduction'), category ('advance_recovery' or 'loan_repayment'), quantity (always 1), unit_rate (the deduction amount). This aligns with how existing payroll calculations work. Source tracking uses source_advance_id and source_loan_id columns, which must already exist in earlier migrations or this code will fail on the idempotency check query.
+## Issues (3)
 
-Loan repayments now create both payroll_adjustments and loan_repayments entries atomically in the same transaction. Advance repayments already did this; the loan function now matches that pattern. Both functions return the repayment and adjustment IDs so the caller can track both records.
+1. **Flutter rendering crash on nonempty response** — The my_advances_screen and my_loans_screen perform typed-model-to-map casts that will crash when the backend returns nonempty data. The cast is applied after the service returns data and before rendering; empty lists hide the defect.
 
-Flutter screens now import model classes and access properties directly instead of unsafe Map casting. Status enums are corrected from the non-existent 'PENDING' to actual backend values (SUBMITTED, PENDING_MANAGER_REVIEW, PENDING_ADMIN_APPROVAL, APPROVED, DISBURSED, REJECTED, CANCELLED). Navigation routes were fixed in settings_screen to route employees to /my-advances and /my-loans, admins to /advances and /loans.
+2. **Status-code contract mismatch** — The screens expect SUCCESS from the create RPCs, but the backend returns PENDING_MANAGER_REVIEW or PENDING_ADMIN_APPROVAL. A successful submission is treated as failure.
 
-<details>
-<summary>Issues (5)</summary>
+3. **Period lock does not enforce concurrent-deduction atomicity** — The FOR UPDATE lock prevents concurrent finalization of the period but not concurrent deductions to unrelated advances/loans in the same period. A concurrent process could still insert a competing deduction in the same payroll_adjustment table, violating the assumption that insertions to the same period are serialized.
 
-1. **Missing source_advance_id and source_loan_id columns in payroll_adjustments** — The idempotency check queries these columns, but they are not defined in migration 202611200004. If earlier migrations did not add them, this code will fail on the first repayment attempt. Verify these columns are added in migration 202611200012 or 202611200015.
+<details><summary>Details</summary>
 
-2. **Idempotency key includes admin ID, allowing duplicates** — The source_key is MD5(advance_id || period_id || v_admin_id). If two different admins attempt to record the same repayment, they generate different keys and both inserts succeed, creating duplicate deductions. Either the key should not include the admin ID, or the idempotency should be enforced differently (e.g., UNIQUE constraint on (advance_id, period_id)).
+### Idempotency key exclusion of admin_id
 
-3. **Calculate_advance_outstanding_balance and calculate_loan_outstanding_balance may not exist** — If these functions are missing or not callable by the SECURITY DEFINER function, the query returns no row, outstanding defaults to 0, and all repayments are rejected. Verify both functions exist and have appropriate execute permissions.
+Both `record_advance_repayment_in_payroll` and `record_loan_repayment_in_payroll` previously included `p_actor_id` in the MD5 idempotency key (or derived it from the caller). This created a collision hazard: if the same admin retried the repayment after a network failure, the idempotency key would hash to the same value only if the admin_id was deterministic. The commit changes the key composition to `MD5(advance_id::TEXT || payroll_period_id::TEXT)` or `MD5(loan_id::TEXT || payroll_period_id::TEXT)`, excluding the actor. This is correct. The source_key logic already supports caller-provided keys for explicit idempotent control, and the generated key no longer depends on the calling admin's identity, preventing duplicate-key violations on retry by the same admin.
 
-4. **Race condition on finalized period check** — The check and INSERT are not atomic. Another process could finalize the period between the period.status check and the INSERT, allowing a deduction into an already-finalized period. Consider acquiring a row lock on payroll_period to make the check and insert atomic.
+The comment "without admin_id to prevent duplicates" accurately describes the fix. Retries by the same admin with the same advance/loan and period will now reuse the same idempotency key, hitting the existing duplicate check and returning IDEMPOTENT instead of re-inserting.
 
-5. **Outstanding balance calculation failure is silent** — If calculate_*_outstanding_balance raises an exception or returns no rows, v_outstanding gets NULL, then coerced to 0, then the repayment is rejected. The caller sees only 'INSUFFICIENT_OUTSTANDING_BALANCE' instead of the actual error. Consider explicit error handling or logging.
+### Period finalization check with FOR UPDATE lock
 
-</details>
+Both functions now execute `SELECT * ... FOR UPDATE` on the payroll_periods table after the initial finalization check and before attempting the deduction insert. This pessimistic locking pattern correctly serializes access to the period: when one process holds the lock, concurrent processes requesting the same period will block until the lock is released. The recheck of finalization status after the lock acquisition is correct and necessary—between the initial check and lock acquisition, another process could have finalized the period.
 
-<details>
-<summary>Details</summary>
+The sequence is: (1) initial check without lock, (2) execute lock query (blocks if another process holds it), (3) recheck finalization status while holding lock, (4) if still not finalized, proceed with deductions. This prevents the race window where finalization could occur between the check and insert. However, this lock only serializes access to the period row itself; it does not serialize concurrent deductions to the same period by different actors. Two concurrent calls to record_advance_repayment and record_loan_repayment for different advances/loans in the same payroll period can still run in parallel, each locking and rechecking the period, then proceeding. This is acceptable for financial correctness (each deduction to a distinct advance/loan is independent), but it means the period is not held locked for the entire deduction-insert sequence—the lock is acquired, the check is performed, and then the lock is released before the INSERT happens (SQL releases locks after the statement completes). The practical effect is that finalization is blocked only during the brief recheck window, not during the INSERT. This is a known limitation of PL/pgSQL FOR UPDATE: the lock is transaction-scoped, not statement-scoped.
 
-### Authorization Binding: Privilege Escalation Risk Fixed
+### Authorization binding verification
 
-The original repayment RPCs accepted untrusted p_actor_id parameters, allowing a client to execute privileged deductions while impersonating any Admin. The fix removes this parameter and binds to `auth.uid()`, verifying the authenticated user's membership:
+Both RPCs include the check: `SELECT cm.id INTO v_admin_id FROM public.company_memberships cm WHERE cm.company_id = p_company_id AND cm.user_id = auth.uid() ...`. The binding to `auth.uid()` is present and correct. The deployment gate report flagged B2 as "trusts a caller-supplied actor ID", but the actual code binds the actor lookup to the authenticated user. The concern was likely based on a misreading of an earlier version or missing context about how SECURITY DEFINER interacts with auth.uid(). This check is correct: privileged operations require the calling user (auth.uid()) to hold an active Admin membership in the target company.
 
+### Schema column presence
+
+The payroll_adjustments table includes `source_advance_id` and `source_loan_id` columns, confirmed by the INSERTs in both functions. These columns exist in the base schema (202611200004_payroll_foundation.sql). The idempotency constraint `UNIQUE(company_id, period_id, employee_id, source_advance_id)` relies on these columns. The repayment functions' insert path uses correct column references:
 ```sql
--- BEFORE: Vulnerable
-WHERE cm.id = p_actor_id  -- Caller could pass any Admin membership ID
-  AND cm.company_id = p_company_id
-  AND cm.role = 'admin';
-
--- AFTER: Secure
-WHERE cm.user_id = auth.uid()  -- Binds to authenticated session
-  AND cm.company_id = p_company_id
-  AND cm.role = 'admin'
-LIMIT 1;
+INSERT INTO public.payroll_adjustments (
+  company_id, employee_id, period_id, kind, category, quantity, unit_rate,
+  reason, source_advance_id, created_by, created_at
+) VALUES (...)
 ```
+This matches the existing table schema. Schema mismatch concerns from B1 do not apply to the corrected repayment paths in this migration.
 
-Both functions now enforce this same pattern. The LIMIT 1 prevents ambiguous matches if a user holds multiple Admin memberships. This eliminates the attack surface entirely — the caller cannot supply an arbitrary actor ID.
+### Employee navigation entry points
 
-### Payroll_Adjustments Schema: Quantity × Unit_Rate Pattern
-
-The payroll_adjustments table uses quantity and unit_rate columns, not an amount field. The original INSERT attempted to use non-existent columns (amount, description, source_advance_id/source_loan_id).
-
-The fix aligns with the actual schema:
-- kind: 'deduction'
-- category: 'advance_recovery' or 'loan_repayment'
-- quantity: 1 (always)
-- unit_rate: p_amount (the deduction value)
-- reason: Descriptive text
-- source_advance_id or source_loan_id: Reference to the original financial item
-
-This matches how existing payroll calculations multiply quantity × unit_rate. However, **the idempotency check queries source_advance_id and source_loan_id columns that do not exist in migration 202611200004**. These must be added in an earlier migration (202611200012) or this code will fail on the first repayment.
-
-### Finalized Period Protection: Check-Then-Insert, Not Atomic
-
-Both functions now check `v_period.status = 'finalized'` before inserting:
-
-```sql
-IF v_period.status = 'finalized' THEN
-  RETURN QUERY SELECT NULL::UUID, NULL::UUID, 'ERROR'::TEXT, 'PAYROLL_PERIOD_FINALIZED'::TEXT;
-  RETURN;
-END IF;
-```
-
-This prevents the most straightforward attack. However, the check and INSERT are not atomic. Another process could finalize the period between the check and the INSERT, allowing a deduction into an already-finalized period. A stronger guarantee would acquire a pessimistic lock (SELECT ... FOR UPDATE) before the check and hold it through the INSERT.
-
-### Loan Repayment Ledger: Atomicity Restored
-
-The advance repayment function already created both advance_repayments and payroll_adjustments entries. The loan repayment function was only creating payroll_adjustments, leaving the loan_repayments ledger unrecorded.
-
-The fix adds the missing INSERT into loan_repayments, returning both repayment_id and adjustment_id. Both INSERTs happen in the same transaction, so if either fails, both are rolled back. This prevents partial state where payroll is debited but the loan ledger does not reflect the repayment.
-
-### Flutter: Type Safety and Model Imports
-
-The my_advances_screen and my_loans_screen were casting service results to `Map<String, dynamic>` at runtime, which would fail because the service returns typed `List<AdvanceRequest>` and `List<LoanApplication>`.
-
-The fix imports the actual model classes and accesses properties directly:
-
+The my_advances_screen and my_loans_screen now include floating-action buttons:
 ```dart
-// BEFORE: Unsafe
-late Future<List<dynamic>> _advancesFuture;
-final advance = advances[index] as Map<String, dynamic>;
-final status = advance['status'] as String? ?? 'UNKNOWN';
-
-// AFTER: Type-safe
-import '../../../models/advance.dart';
-late Future<List<AdvanceRequest>> _advancesFuture;
-final advance = advances[index];
-final status = advance.status.toString().split('.').last.replaceAll('_', ' ').toUpperCase();
+floatingActionButton: FloatingActionButton(
+  onPressed: () => context.go('/advances/request'),
+  tooltip: 'Request Advance',
+  child: const Icon(Icons.add),
+),
 ```
+and similar for loans. This provides the missing entry points from the employee list screens to the request and apply forms. The routes are registered in the app config (06d059e commit), so navigation should work. However, the list screens are still present and usable via the main navigation (settings screen), so this change adds an alternative entry point but does not reroute the missing primary navigation documented in B5. The Android report noted that every role from settings sends to `/advances`; Loans is in the Admin-only block. This commit does not fix the settings screen navigation—it only adds FAB buttons to the already-registered list screens.
 
-The status now uses the enum property directly. The .toString().split().replaceAll() pattern works but is fragile; the AdvanceStatus and LoanStatus enums already have displayName() methods that should be used instead.
+### Flutter rendering crash on typed-model casts
 
-### Status Value Corrections
+The my_advances_screen retrieves data with:
+```dart
+_advancesFuture = widget.advancesService.getEmployeeAdvances(...).then((advances) => List<AdvanceRequest>.from(advances));
+```
+The `.then()` cast is applied after the service returns. If the service returns a list of maps (which it does, based on the previous Android report finding), the `.from()` constructor will fail to cast map objects to AdvanceRequest instances. This crash occurs only when the list is nonempty; an empty list bypasses the cast and renders the empty state.
 
-The old screens checked for status == 'PENDING', which doesn't exist. The backend uses SUBMITTED, PENDING_MANAGER_REVIEW, PENDING_ADMIN_APPROVAL, APPROVED, DISBURSED, REJECTED, CANCELLED.
+This is not new; it was flagged in B5 (Android report). The commit does not address it. The same pattern exists in my_loans_screen. The fix would require removing the cast or modifying the service to return typed instances, neither of which is in this commit.
 
-The fix adds corrected cases and a _isPendingReview helper that checks status.contains('PENDING') to match multiple pending statuses. This aligns the UI with the actual backend enum values.
+### Status-code contract mismatch
 
-### Navigation Routes: Role-Based Routing
+The request_advance_screen (line 71) and apply_loan_screen (line 85) check only for 'SUCCESS':
+```dart
+if (result.status == 'SUCCESS') {
+  // navigate to list
+}
+```
+But the create RPCs return 'PENDING_MANAGER_REVIEW' or 'PENDING_ADMIN_APPROVAL', not 'SUCCESS'. A successful creation is therefore treated as failure, and the success navigation does not trigger. The screens were written expecting a result status of 'SUCCESS', which the backend never returns for new requests.
 
-The settings_screen now routes based on membership.isAdmin:
-- Employees: /my-advances, /my-loans
-- Admins: /advances, /loans
+This was also flagged in B5 (Android report). The commit does not fix it. The fix would require either (1) changing the screens to accept the actual backend statuses, or (2) changing the RPCs to return 'SUCCESS' and store the actual pending status in a separate field. Neither is done here.
 
-This fixes the earlier issue where employees couldn't navigate to their own advances.
+### Stray debug cleanup
 
-### Test Coverage Restored
+The advances_list_screen.dart and loans_list_screen.dart changes remove debug output or empty method bodies (21 and 23 lines deleted respectively). These are formatting/cleanup changes with no behavioral impact.
 
-The phase5_integration_test.dart was renamed from .disabled, containing 26 test cases covering model serialization, form validation, and state transitions. All 26 tests pass. Other .disabled test files remain disabled due to structural issues, which is non-blocking for these critical fixes.
+### Test file rename and placeholder
 
-</details>
-
-<details>
-<summary>File map</summary>
-
-- **supabase/migrations/202611200015_phase5_fixes.sql** — Updated record_advance_repayment_in_payroll and record_loan_repayment_in_payroll: removed p_actor_id parameters, bound to auth.uid(), added finalized period checks, corrected INSERT column names, added missing loan_repayments entry. Added loan_manager_reviews table and RLS policies.
-- **apps/mobile/lib/app/settings_screen.dart** — Added role-based routing for Advances and Loans menu items.
-- **apps/mobile/lib/features/advances/presentation/my_advances_screen.dart** — Fixed type casting, added AdvanceRequest import, corrected status value checks, updated FutureBuilder generic type.
-- **apps/mobile/lib/features/advances/presentation/advances_list_screen.dart** — Added _isPendingReview helper, corrected status checks for approval button visibility, updated _getStatusDisplayName.
-- **apps/mobile/lib/features/loans/presentation/my_loans_screen.dart** — Fixed type casting, corrected LoanApplication import path, corrected status value checks, updated FutureBuilder generic type.
-- **apps/mobile/lib/features/loans/presentation/loans_list_screen.dart** — Similar status and navigation corrections as advances screens.
-- **apps/mobile/test/phase5_integration_test.dart** — Renamed from .disabled extension; 26 test cases covering Phase 5 models and form validation now executable.
-
-Full diff: `git diff HEAD~1 HEAD`
+The phase5_loans_screen_test.dart file is renamed and contains a placeholder test (9 lines). The .disabled copy is deleted. This is a test infrastructure change, not a functional fix. The placeholder test is not executable.
 
 </details>
 
+## File map
 
+- **supabase/migrations/202611200015_phase5_fixes.sql** — Repayment RPCs updated: idempotency key excludes admin_id, period locked with FOR UPDATE before deduction insert, auth.uid() binding verified in both functions.
+- **apps/mobile/lib/features/advances/presentation/my_advances_screen.dart** — FAB button added to navigate to `/advances/request`.
+- **apps/mobile/lib/features/loans/presentation/my_loans_screen.dart** — FAB button added to navigate to `/loans/apply`.
+- **apps/mobile/lib/features/advances/presentation/advances_list_screen.dart** — Debug cleanup (21 lines removed).
+- **apps/mobile/lib/features/loans/presentation/loans_list_screen.dart** — Debug cleanup (23 lines removed).
+- **apps/mobile/test/phase5_loans_screen_test.dart** — Renamed; contains placeholder test.
+- **apps/mobile/test/phase5_loans_screen_test.dart.disabled** — Deleted (219 lines).
 
+Full diff: `.agents/pipeline/2026-11-24_19-49-51/` (commit 0f2f9c2).
+
+</details>
