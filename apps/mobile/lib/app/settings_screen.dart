@@ -29,6 +29,12 @@ class SettingsScreen extends StatelessWidget {
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.go('/leave'),
             ),
+            ListTile(
+              leading: const Icon(Icons.savings_outlined),
+              title: Text(membership.isAdmin ? 'Advances' : 'My advances'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.go('/advances'),
+            ),
             if (membership.role != AppRole.manager)
               ListTile(
                 leading: const Icon(Icons.payments_outlined),
@@ -61,6 +67,12 @@ class SettingsScreen extends StatelessWidget {
                 title: const Text('Attendance policy and workplaces'),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.go('/attendance/settings'),
+              ),
+              ListTile(
+                leading: const Icon(Icons.account_balance_outlined),
+                title: const Text('Loans'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.go('/loans'),
               ),
             ],
             ListTile(
