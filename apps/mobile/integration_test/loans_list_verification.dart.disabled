@@ -1,0 +1,189 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:workforce_app/features/loans/presentation/loans_list_screen.dart';
+import 'package:workforce_app/features/workspace/domain/models.dart';
+import 'package:workforce_app/services/loans_service.dart';
+
+class MockLoansService implements LoansService {
+  final List<dynamic> mockLoans;
+
+  MockLoansService({this.mockLoans = const []});
+
+  @override
+  Future<List<dynamic>> getCompanyLoans() async => mockLoans;
+
+  @override
+  Future<List<dynamic>> getEmployeeLoans({String? employeeId}) async => mockLoans;
+
+  @override
+  Future<Map<String, dynamic>?> approveLoan({required String loanId}) async => {};
+
+  @override
+  Future<Map<String, dynamic>?> approveLoanByAdmin({required String loanId}) async => {};
+
+  @override
+  Future<Map<String, dynamic>?> disburseLoan({required String loanId}) async => {};
+
+  @override
+  Future<Map<String, dynamic>?> rejectLoan(
+      {required String loanId, String? reason}) async => {};
+
+  @override
+  Future<({String loanId, String status, String? error})> createLoanApplication({
+    required String employeeId,
+    required num principalAmount,
+    required int requestedMonths,
+    num? requestedInterestRate,
+    required String reason,
+    String? attachmentId,
+  }) async =>
+      (loanId: '', status: 'ERROR', error: 'Mock not implemented');
+
+  @override
+  Future<Map<String, dynamic>?> recordRepayment({
+    required String loanId,
+    required num amount,
+  }) async => {};
+
+  @override
+  Future<Map<String, dynamic>?> closeLoan({required String loanId}) async => {};
+
+  @override
+  Future<Map<String, dynamic>?> getLoanBalance({required String loanId}) async => {};
+
+  @override
+  Future<List<dynamic>> getLoanSchedule({required String loanId}) async => [];
+
+  @override
+  Future<List<dynamic>> getLoanRepayments({required String loanId}) async => [];
+
+  @override
+  Future<bool> validateRepaymentAmount({
+    required String loanId,
+    required num amount,
+  }) async => true;
+
+  @override
+  Future<num?> calculateRepaymentAmount({required String loanId}) async => 0;
+
+  @override
+  SupabaseClient get supabase => throw UnimplementedError();
+
+  @override
+  String get companyId => 'test-company';
+}
+
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  group('Workflow 5: Loans List Screen Verification', () {
+    testWidgets('LoansListScreen renders and displays management UI',
+        (WidgetTester tester) async {
+      const testMembership = Membership(
+        id: 'membership-a',
+        companyId: 'company-a',
+        companyName: 'Test Company',
+        companyTimezone: 'UTC',
+        displayName: 'Admin User',
+        role: AppRole.admin,
+      );
+
+      // Mock LoansService
+      final mockLoansService = MockLoansService();
+
+      // Build the LoansListScreen directly
+      await tester.binding.window.physicalSizeTestValue =
+          const Size(1080, 2400);
+      addTearDown(tester.binding.window.clearPhysicalSizeTestValue);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: LoansListScreen(
+            membership: testMembership,
+            loansService: mockLoansService,
+          ),
+        ),
+      );
+
+      // Wait for the screen to render
+      await tester.pumpAndSettle(const Duration(seconds: 2));
+
+      // Verify the screen renders
+      expect(find.text('Loans Management'), findsOneWidget);
+      expect(find.byType(LoansListScreen), findsOneWidget);
+
+      // Verify the status filter chips exist
+      expect(find.text('ALL'), findsOneWidget);
+      expect(find.text('PENDING'), findsOneWidget);
+      expect(find.text('APPROVED'), findsOneWidget);
+      expect(find.text('DISBURSED'), findsOneWidget);
+      expect(find.text('REJECTED'), findsOneWidget);
+
+      // Verify empty state message
+      expect(find.text('No loans found'), findsOneWidget);
+
+      print(
+          'LoansListScreen verified! All UI elements render correctly without errors.');
+    });
+
+    testWidgets('LoansListScreen renders with loans data',
+        (WidgetTester tester) async {
+      const testMembership = Membership(
+        id: 'membership-a',
+        companyId: 'company-a',
+        companyName: 'Test Company',
+        companyTimezone: 'UTC',
+        displayName: 'Admin User',
+        role: AppRole.admin,
+      );
+
+      // Mock LoansService with sample loans
+      final sampleLoans = [
+        {
+          'id': 'loan-1',
+          'employee_id': 'emp-1',
+          'employee_name': 'John Doe',
+          'status': 'PENDING',
+          'approved_principal_amount': 50000,
+          'requested_months': 12,
+        },
+        {
+          'id': 'loan-2',
+          'employee_id': 'emp-2',
+          'employee_name': 'Jane Smith',
+          'status': 'APPROVED',
+          'approved_principal_amount': 75000,
+          'requested_months': 24,
+        },
+      ];
+
+      final mockLoansService = MockLoansService(mockLoans: sampleLoans);
+
+      await tester.binding.window.physicalSizeTestValue =
+          const Size(1080, 2400);
+      addTearDown(tester.binding.window.clearPhysicalSizeTestValue);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: LoansListScreen(
+            membership: testMembership,
+            loansService: mockLoansService,
+          ),
+        ),
+      );
+
+      // Wait for data to load
+      await tester.pumpAndSettle(const Duration(seconds: 3));
+
+      // Verify the screen renders with data
+      expect(find.text('Loans Management'), findsOneWidget);
+      expect(find.text('John Doe'), findsOneWidget);
+      expect(find.text('Jane Smith'), findsOneWidget);
+
+      print(
+          'LoansListScreen verified with sample data! Loans display correctly.');
+    });
+  });
+}

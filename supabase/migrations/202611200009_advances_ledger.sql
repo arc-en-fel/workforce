@@ -32,16 +32,11 @@ CREATE TABLE public.advance_repayments (
   FOREIGN KEY (company_id, advance_id) REFERENCES public.advance_requests(company_id, id) ON DELETE RESTRICT,
   FOREIGN KEY (company_id, actor_id) REFERENCES public.company_memberships(company_id, id) ON DELETE RESTRICT,
   FOREIGN KEY (company_id, payroll_adjustment_id) REFERENCES public.payroll_adjustments(company_id, id) ON DELETE RESTRICT,
-  FOREIGN KEY (company_id, payroll_period_id) REFERENCES public.payroll_periods(company_id, id) ON DELETE RESTRICT,
+  FOREIGN KEY (company_id, payroll_period_id) REFERENCES public.payroll_periods(company_id, id) ON DELETE RESTRICT
   
-  -- Repayment must be after disbursement
-  CHECK (
-    repayment_date >= COALESCE(
-      (SELECT disbursed_at::date FROM public.advance_requests 
-       WHERE company_id = advance_repayments.company_id AND id = advance_repayments.advance_id),
-      CURRENT_DATE
-    )
-  )
+  -- NOTE: Validation that repayment_date >= disbursed_at is enforced by RPC functions
+  -- (record_advance_repayment_in_payroll) during application flow, not via database CHECK constraint.
+  -- PostgreSQL does not support subqueries in CHECK constraints, so this validation is application-layer only.
 );
 
 CREATE INDEX advance_repayments_scope ON public.advance_repayments(company_id, employee_id, advance_id, repayment_date DESC);

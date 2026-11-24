@@ -34,16 +34,11 @@ CREATE TABLE public.loan_repayments (
   FOREIGN KEY (company_id, schedule_installment_id) REFERENCES public.loan_repayment_schedules(company_id, id) ON DELETE RESTRICT,
   FOREIGN KEY (company_id, actor_id) REFERENCES public.company_memberships(company_id, id) ON DELETE RESTRICT,
   FOREIGN KEY (company_id, payroll_adjustment_id) REFERENCES public.payroll_adjustments(company_id, id) ON DELETE RESTRICT,
-  FOREIGN KEY (company_id, payroll_period_id) REFERENCES public.payroll_periods(company_id, id) ON DELETE RESTRICT,
+  FOREIGN KEY (company_id, payroll_period_id) REFERENCES public.payroll_periods(company_id, id) ON DELETE RESTRICT
   
-  -- Repayment must be after disbursement
-  CHECK (
-    repayment_date >= COALESCE(
-      (SELECT disbursed_at::date FROM public.loan_applications 
-       WHERE company_id = loan_repayments.company_id AND id = loan_repayments.loan_id),
-      CURRENT_DATE
-    )
-  )
+  -- NOTE: Validation that repayment_date >= disbursed_at is enforced by RPC functions
+  -- (record_loan_repayment_in_payroll) during application flow, not via database CHECK constraint.
+  -- PostgreSQL does not support subqueries in CHECK constraints, so this validation is application-layer only.
 );
 
 CREATE INDEX loan_repayments_scope ON public.loan_repayments(company_id, employee_id, loan_id, repayment_date DESC);

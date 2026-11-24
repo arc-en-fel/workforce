@@ -66,6 +66,33 @@ class _LoansListScreenState extends State<LoansListScreen> {
     }
   }
 
+  bool _isPendingReview(String status) {
+    return status.contains('PENDING');
+  }
+
+  String _getStatusDisplayName(String status) {
+    switch (status) {
+      case 'PENDING_MANAGER_REVIEW':
+        return 'Awaiting Manager Review';
+      case 'PENDING_ADMIN_APPROVAL':
+        return 'Awaiting Admin Approval';
+      case 'SUBMITTED':
+        return 'Submitted';
+      case 'APPROVED':
+        return 'Approved';
+      case 'ACTIVE':
+        return 'Active';
+      case 'REJECTED':
+        return 'Rejected';
+      case 'CANCELLED':
+        return 'Cancelled';
+      case 'CLOSED':
+        return 'Closed';
+      default:
+        return status;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -200,7 +227,7 @@ class _LoansListScreenState extends State<LoansListScreen> {
                             ),
                           ),
                         ),
-                        onTap: status == 'PENDING'
+                        onTap: (_isPendingReview(status) || status == 'APPROVED')
                             ? () => _showLoanDetail(loan)
                             : null,
                       ),
@@ -242,7 +269,7 @@ class _LoansListScreenState extends State<LoansListScreen> {
           ),
         ),
         actions: [
-          if (status == 'PENDING') ...[
+          if (_isPendingReview(status)) ...[
             TextButton(
               onPressed: () => _approveLoan(loan),
               child: const Text('Approve'),

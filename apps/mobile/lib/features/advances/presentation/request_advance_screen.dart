@@ -68,7 +68,7 @@ class _RequestAdvanceScreenState extends State<RequestAdvanceScreen> {
       );
 
       if (mounted) {
-        if (result.status == 'SUCCESS') {
+        if (result.status == 'SUCCESS' || result.status == 'PENDING_MANAGER_REVIEW' || result.status == 'PENDING_ADMIN_APPROVAL') {
           setState(() {
             _successMessage = 'Advance request submitted successfully';
             _amountController.clear();

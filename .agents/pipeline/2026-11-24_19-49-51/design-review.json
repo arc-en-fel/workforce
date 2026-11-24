@@ -1,0 +1,96 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "summary": {
+    "total_findings": 8,
+    "high_severity": 2,
+    "medium_severity": 4,
+    "nit_severity": 2,
+    "blocking_issues": 2
+  },
+  "findings": [
+    {
+      "id": 1,
+      "severity": "HIGH",
+      "title": "Source Column Name Mismatch in Repayment RPC Idempotency Checks",
+      "location": "Migration 202611200015_phase5_fixes.sql, lines 164 (advance RPC) and 251 (loan RPC)",
+      "problem": "Both repayment RPCs use 'source_item_id' in idempotency checks, but migration 202611200012 defines the actual columns as 'source_advance_id' and 'source_loan_id'. Idempotency detection will fail; duplicate deductions are possible.",
+      "impact": "Runtime failure; idempotency broken; allows duplicate payroll deductions",
+      "fix": "In migration 202611200015: (1) Line 164: replace 'source_item_id = p_advance_id' with 'source_advance_id = p_advance_id'. (2) Line 182 INSERT: replace 'source_item_id,' with 'source_advance_id,'. (3) Line 251: replace 'source_item_id = p_loan_id' with 'source_loan_id = p_loan_id'. (4) Line 269 INSERT: replace 'source_item_id,' with 'source_loan_id,'"
+    },
+    {
+      "id": 2,
+      "severity": "HIGH",
+      "title": "Loan Repayment RPC Return Statement Missing Column",
+      "location": "Migration 202611200015_phase5_fixes.sql, line 265 (loan RPC success return)",
+      "problem": "Success return statement returns only 3 columns; function signature expects 4. 4th column (error_message) is missing on success path but present on error paths. Type contract mismatch.",
+      "impact": "Runtime failure; client code expecting 4-tuple unpacking will fail with column count mismatch",
+      "fix": "Change line 265 from 'RETURN QUERY SELECT v_repayment_id, v_adjustment_id, \\'CREATED\\'::TEXT;' to 'RETURN QUERY SELECT v_repayment_id, v_adjustment_id, \\'CREATED\\'::TEXT, NULL::TEXT;'"
+    },
+    {
+      "id": 3,
+      "severity": "MEDIUM",
+      "title": "Ambiguous Date Validation Scope",
+      "location": "Migration 202611200015_phase5_fixes.sql, lines 128–131 (advance RPC) and 215–218 (loan RPC)",
+      "problem": "Design prescribes 'repayment date range validation' (start_date to end_date). Actual code only validates repayment does not predate disbursement. These are different validations.",
+      "impact": "Implementation may not match design intent; repayment outside period window may be incorrectly allowed or rejected",
+      "fix": "Clarify intent: (1) If only disbursement-date validation required: code is correct; remove period-window example from design. (2) If period-window validation required: add check 'IF v_period.start_date > p_repayment_date OR v_period.end_date < p_repayment_date THEN' (note: add p_repayment_date parameter or use provided date, not CURRENT_DATE)"
+    },
+    {
+      "id": 4,
+      "severity": "MEDIUM",
+      "title": "Loan Repayment Ledger Insert Location Ambiguous",
+      "location": "Migration 202611200015_phase5_fixes.sql, lines 237–248 (loan RPC loan_repayments insert)",
+      "problem": "Design example shows loan_repayments insert 'immediately before final RETURN'. Actual code inserts it after idempotency check. This is correct (idempotent behavior) but design description could be misinterpreted.",
+      "impact": "No runtime issue; but documentation ambiguity may cause implementation errors if design is re-implemented",
+      "fix": "Add comment to code: '-- New deduction; create ledger entry atomically with payroll adjustment (skipped if idempotent retry detected)' and update design to clarify idempotency is intentional"
+    },
+    {
+      "id": 5,
+      "severity": "MEDIUM",
+      "title": "Navigation Route Registration Not Verified",
+      "location": "Design section 'Dart Changes: Route Registration'; file 'apps/mobile/lib/app/workforce_app.dart' not verified",
+      "problem": "Design prescribes six GoRouter routes must be added. Actual workforce_app.dart file not read to verify they exist. If routes are missing, navigation will fail silently.",
+      "impact": "Navigation may fail at runtime if routes not registered; employee/admin screens unreachable",
+      "fix": "Before implementing navigation changes: (1) Read workforce_app.dart in full. (2) Verify all six routes (/advances, /my-advances, /advances/request, /loans, /my-loans, /loans/apply) are registered. (3) If missing, add them. (4) This must be a prerequisite check documented in implementation plan."
+    },
+    {
+      "id": 6,
+      "severity": "MEDIUM",
+      "title": "Settings Navigation Move Not Justified",
+      "location": "Design section 'Dart Changes: settings_screen.dart'; Requirement FR4",
+      "problem": "Design prescribes moving Loans navigation outside admin-only block. Requirement calls this a 'defect' but never specifies that employees should have loans access. This is a feature design choice, not a bug fix.",
+      "impact": "Scope ambiguity; may implement features outside repair scope; may conflict with UX roadmap",
+      "fix": "Clarify: (1) Are employees supposed to access loans functionality as part of Phase 5? (2) If yes: confirm and proceed with navigation move. (3) If no: remove this change from repair scope and document as deferred UX work."
+    },
+    {
+      "id": 7,
+      "severity": "NIT",
+      "title": "Design Success Return Documentation Incomplete",
+      "location": "Design section 'SQL Changes: record_loan_repayment_in_payroll'",
+      "problem": "Design does not explicitly state that ALL RETURN statements must include 4 columns. Success return example in design could be clearer about NULL::TEXT for error_message.",
+      "impact": "Minor documentation issue; implementer may misinterpret and create 3-column returns",
+      "fix": "Add explicit note to design: 'All RETURN statements in both RPCs must return exactly 4 columns: (repayment_id, adjustment_id, status, error_message). Success returns use NULL::TEXT for error_message. Error returns use NULL::UUID for adjustment_id if not yet created.'"
+    },
+    {
+      "id": 8,
+      "severity": "NIT",
+      "title": "FR2 Audit Scope Not Fully Addressed",
+      "location": "Requirements FR2 'Bind Privileged Actors to auth.uid()'; Design does not address migrations 202611200013/202611200014",
+      "problem": "FR2 prescribes auditing all Phase 5 RPCs including approval/rejection/disbursement functions in migrations 202611200013/202611200014. Design addresses only repayment RPCs in 202611200015. Scope ambiguity.",
+      "impact": "Incomplete coverage of FR2 requirements; may leave authorization vulnerabilities in other command RPCs",
+      "fix": "Design must explicitly state: (1) 'Migrations 202611200013 (advance commands) and 202611200014 (loan commands) RPCs are assumed to already follow auth.uid() binding pattern. No changes prescribed here.' Or: (2) Provide explicit changes for those RPCs if they also have auth.uid() binding issues. This must be clarified before implementation."
+    }
+  ],
+  "blocking_reasons": [
+    "FINDING 1: Source column mismatch will cause runtime SQL errors (column not found) when idempotency check attempts to query source_item_id instead of source_advance_id/source_loan_id.",
+    "FINDING 2: Loan RPC return statement type mismatch will cause Flutter/TypeScript client unpacking failures or database adapter errors when 3-column result is mapped to 4-column table."
+  ],
+  "recommendations": [
+    "Fix both HIGH findings immediately; they are runtime-breaking errors.",
+    "Clarify FINDING 3 (date validation) intent; decide between disbursement-date vs. period-window validation.",
+    "Before implementing Dart changes, verify route registration (FINDING 5) as a prerequisite.",
+    "Clarify employee loans access scope (FINDING 6) with product/UX stakeholders.",
+    "Explicitly address FR2 scope for command RPCs (FINDING 8).",
+    "After addressing these, design will be ready for implementation loop-back."
+  ]
+}

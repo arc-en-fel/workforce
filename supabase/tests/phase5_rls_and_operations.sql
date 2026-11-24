@@ -102,7 +102,7 @@ BEGIN
   ASSERT monthly = 1041.67, 'Monthly installment calculation failed';
   
   RAISE NOTICE 'TEST 4: Loan Interest Calculation - PASSED';
-  RAISE NOTICE 'Principal: %, Rate: %%, Months: % → Interest: %, Monthly: %', 
+  RAISE NOTICE 'Principal: %, Rate: %, Months: % → Interest: %, Monthly: %', 
               principal, rate, months, total_interest, monthly;
 END $$;
 

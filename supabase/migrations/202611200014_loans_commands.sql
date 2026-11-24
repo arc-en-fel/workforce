@@ -45,8 +45,8 @@ CREATE OR REPLACE FUNCTION public.create_loan_application(
   p_employee_id UUID,
   p_principal_amount NUMERIC(20, 4),
   p_requested_months INTEGER,
-  p_requested_interest_rate NUMERIC(6, 4) DEFAULT NULL,
   p_reason TEXT,
+  p_requested_interest_rate NUMERIC(6, 4) DEFAULT NULL,
   p_attachment_id UUID DEFAULT NULL
 ) RETURNS TABLE (
   loan_id UUID,

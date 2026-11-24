@@ -33,7 +33,13 @@ class SettingsScreen extends StatelessWidget {
               leading: const Icon(Icons.savings_outlined),
               title: Text(membership.isAdmin ? 'Advances' : 'My advances'),
               trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.go('/advances'),
+              onTap: () {
+                if (membership.isAdmin) {
+                  context.go('/advances');
+                } else {
+                  context.go('/my-advances');
+                }
+              },
             ),
             if (membership.role != AppRole.manager)
               ListTile(
@@ -42,6 +48,18 @@ class SettingsScreen extends StatelessWidget {
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.go('/payroll'),
               ),
+            ListTile(
+              leading: const Icon(Icons.account_balance_outlined),
+              title: Text(membership.isAdmin ? 'Loans' : 'My loans'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () {
+                if (membership.isAdmin) {
+                  context.go('/loans');
+                } else {
+                  context.go('/my-loans');
+                }
+              },
+            ),
             if (membership.canViewDirectory)
               ListTile(
                 leading: const Icon(Icons.people_outline),
@@ -67,12 +85,6 @@ class SettingsScreen extends StatelessWidget {
                 title: const Text('Attendance policy and workplaces'),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.go('/attendance/settings'),
-              ),
-              ListTile(
-                leading: const Icon(Icons.account_balance_outlined),
-                title: const Text('Loans'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.go('/loans'),
               ),
             ],
             ListTile(

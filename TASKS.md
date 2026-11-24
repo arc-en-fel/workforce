@@ -1,3 +1,25 @@
+# Current Phase 5 continuation — 24 November 2026
+
+**NO-GO: stopped at the deployment safety gate. No Phase 5 migrations were applied remotely.** This status supersedes older Phase 5 "production ready" and "GO" statements below; historical entries are retained.
+
+- [x] Recover current checkout (`ad013ea`) and preserve existing uncommitted changes.
+- [x] Verify linked project `ejcfjqxjogcnuwygrmds` and matching `config/local.json` URL.
+- [x] Recheck hosted history: 15 applied migrations and exactly eight authorized Phase 5 migrations pending.
+- [x] Confirm eight migration files, two models/services, and six registered screen routes are present.
+- [x] Run current migrations and existing SQL suites in isolated PostgreSQL 17.11; all SQL files execute, and 22 existing concurrency scenarios pass. Phase 5 placeholder cases do not establish financial/security workflow coverage.
+- [x] Record gate blockers and create [hosted deployment report](PHASE5_HOSTED_DEPLOYMENT_REPORT.md) and [Android smoke test report](PHASE5_ANDROID_SMOKE_TEST_REPORT.md).
+- [ ] Correct repayment RPC/schema mismatches, bind privileged actors to the authenticated user, and enforce finalized-period/balance/ledger safeguards.
+- [ ] Correct Employee navigation, typed-model rendering, and RPC status handling; restore meaningful active Phase 5 Flutter and SQL tests.
+- [ ] Rerun Flutter analysis/tests and actual Phase 5 security/financial assertions locally.
+- [ ] Create a fresh hosted PostgreSQL backup, verify checksums, restore in isolation, and record data fingerprints. Not attempted after the earlier safety prerequisite failed; the November 20 backup is not a substitute.
+- [ ] Apply only the eight reviewed authorized migrations after every safety prerequisite passes; verify hosted schema, permissions, isolation and data preservation.
+- [ ] Launch the existing Android emulator and run the requested non-destructive role smoke tests with `config/local.json`; capture fresh screenshots and APK evidence.
+- [ ] Obtain separate authorization before any synthetic hosted financial end-to-end UAT. Do not start Phase 6.
+
+The user has already provided conditional deployment authorization. This continuation stopped because prerequisites failed, not because deployment permission was missing. Application and migration source files were not changed in this continuation.
+
+---
+
 # Workforce Database Deployment — 20 November 2026
 
 **DATABASE MIGRATION DEPLOYMENT COMPLETE AND VERIFIED**

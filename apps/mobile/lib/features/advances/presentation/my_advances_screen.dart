@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../services/advances_service.dart';
+import '../../../models/advance.dart';
 import '../../workspace/domain/models.dart';
 
 class MyAdvancesScreen extends StatefulWidget {
@@ -17,7 +18,7 @@ class MyAdvancesScreen extends StatefulWidget {
 }
 
 class _MyAdvancesScreenState extends State<MyAdvancesScreen> {
-  late Future<List<dynamic>> _advancesFuture;
+  late Future<List<AdvanceRequest>> _advancesFuture;
 
   @override
   void initState() {
@@ -27,21 +28,19 @@ class _MyAdvancesScreenState extends State<MyAdvancesScreen> {
 
   void _reload() {
     setState(() {
-      _advancesFuture = Future<List<dynamic>>(() async {
-        final advances = await widget.advancesService.getEmployeeAdvances(
-          widget.membership.employeeId ?? widget.membership.id,
-        );
-        return advances.map((a) {
-          final advance = a as Map<String, dynamic>;
-          return advance;
-        }).toList();
-      });
+      _advancesFuture = widget.advancesService.getEmployeeAdvances(
+        widget.membership.employeeId ?? widget.membership.id,
+      ).then((advances) => List<AdvanceRequest>.from(advances));
     });
   }
 
   String _getStatusColor(String status) {
     switch (status) {
-      case 'PENDING':
+      case 'SUBMITTED':
+        return 'orange';
+      case 'PENDING_MANAGER_REVIEW':
+        return 'orange';
+      case 'PENDING_ADMIN_APPROVAL':
         return 'orange';
       case 'APPROVED':
         return 'blue';
@@ -49,6 +48,8 @@ class _MyAdvancesScreenState extends State<MyAdvancesScreen> {
         return 'green';
       case 'REJECTED':
         return 'red';
+      case 'CANCELLED':
+        return 'gray';
       default:
         return 'gray';
     }
@@ -66,7 +67,7 @@ class _MyAdvancesScreenState extends State<MyAdvancesScreen> {
           ),
         ],
       ),
-      body: FutureBuilder<List<dynamic>>(
+      body: FutureBuilder<List<AdvanceRequest>>(
         future: _advancesFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
@@ -112,11 +113,11 @@ class _MyAdvancesScreenState extends State<MyAdvancesScreen> {
             itemCount: advances.length,
             padding: const EdgeInsets.all(16),
             itemBuilder: (context, index) {
-              final advance = advances[index] as Map<String, dynamic>;
-              final status = advance['status'] as String? ?? 'UNKNOWN';
-              final amount = advance['requested_amount'] as num? ?? 0;
-              final reason = advance['reason'] as String? ?? '';
-              final requestedAt = advance['requested_at'] as String? ?? '';
+              final advance = advances[index];
+              final status = advance.status.toString().split('.').last.replaceAll('_', ' ').toUpperCase();
+              final amount = advance.requestedAmount;
+              final reason = advance.reason;
+              final requestedAt = advance.submittedAt;
 
               return Card(
                 margin: const EdgeInsets.only(bottom: 12),

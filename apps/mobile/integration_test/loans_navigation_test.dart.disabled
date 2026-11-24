@@ -1,0 +1,49 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  group('Workflow 5: Loans List Navigation', () {
+    testWidgets('Navigate to Loans List screen', (WidgetTester tester) async {
+      // The app is already running on the emulator
+      // We need to find and tap on Settings, then Loans
+      
+      // Wait for the app to be ready
+      await tester.pumpAndSettle();
+
+      // Find the Settings button in the bottom navigation
+      // Settings is typically the last item with the icon: Icons.settings_outlined
+      final settingsButton = find.byIcon(Icons.settings_outlined);
+      
+      if (settingsButton.evaluate().isNotEmpty) {
+        // Tap Settings
+        await tester.tap(settingsButton);
+        await tester.pumpAndSettle(const Duration(seconds: 2));
+        
+        // Now find the Loans ListTile
+        // Look for text "Loans"
+        final loansItem = find.text('Loans');
+        
+        if (loansItem.evaluate().isNotEmpty) {
+          // Tap Loans
+          await tester.tap(loansItem);
+          await tester.pumpAndSettle(const Duration(seconds: 2));
+          
+          // Verify we're on the Loans list screen
+          expect(find.text('Loans Management'), findsOneWidget);
+          
+          // Take screenshot
+          await tester.takeScreenshot('05_loans_list');
+          
+          print('Loans list screen navigated successfully!');
+        } else {
+          print('Loans menu item not found');
+        }
+      } else {
+        print('Settings button not found');
+      }
+    });
+  });
+}

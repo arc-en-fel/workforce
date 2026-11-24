@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../services/loans_service.dart';
+import '../../../models/loan.dart';
 import '../../workspace/domain/models.dart';
 
 class MyLoansScreen extends StatefulWidget {
@@ -17,7 +18,7 @@ class MyLoansScreen extends StatefulWidget {
 }
 
 class _MyLoansScreenState extends State<MyLoansScreen> {
-  late Future<List<dynamic>> _loansFuture;
+  late Future<List<LoanApplication>> _loansFuture;
   String? _expandedLoanId;
 
   @override
@@ -28,28 +29,32 @@ class _MyLoansScreenState extends State<MyLoansScreen> {
 
   void _reload() {
     setState(() {
-      _loansFuture = Future<List<dynamic>>(() async {
-        final loans = await widget.loansService.getEmployeeLoans(
-          widget.membership.employeeId ?? widget.membership.id,
-        );
-        return loans.map((l) {
-          final loan = l as Map<String, dynamic>;
-          return loan;
-        }).toList();
-      });
+      _loansFuture = widget.loansService.getEmployeeLoans(
+        widget.membership.employeeId ?? widget.membership.id,
+      ).then((loans) => List<LoanApplication>.from(loans));
     });
   }
 
   String _getStatusColor(String status) {
     switch (status) {
-      case 'PENDING':
+      case 'SUBMITTED':
+        return 'orange';
+      case 'PENDING_MANAGER_REVIEW':
+        return 'orange';
+      case 'PENDING_ADMIN_APPROVAL':
         return 'orange';
       case 'APPROVED':
         return 'blue';
       case 'DISBURSED':
         return 'green';
+      case 'ACTIVE':
+        return 'green';
       case 'REJECTED':
         return 'red';
+      case 'CANCELLED':
+        return 'gray';
+      case 'CLOSED':
+        return 'gray';
       default:
         return 'gray';
     }
@@ -67,7 +72,7 @@ class _MyLoansScreenState extends State<MyLoansScreen> {
           ),
         ],
       ),
-      body: FutureBuilder<List<dynamic>>(
+      body: FutureBuilder<List<LoanApplication>>(
         future: _loansFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
@@ -113,12 +118,12 @@ class _MyLoansScreenState extends State<MyLoansScreen> {
             itemCount: loans.length,
             padding: const EdgeInsets.all(16),
             itemBuilder: (context, index) {
-              final loan = loans[index] as Map<String, dynamic>;
-              final status = loan['status'] as String? ?? 'UNKNOWN';
-              final principal = loan['approved_principal_amount'] as num? ?? 0;
-              final term = loan['approved_months'] as int? ?? 0;
-              final reason = loan['reason'] as String? ?? '';
-              final loanId = loan['id'] as String? ?? '';
+              final loan = loans[index];
+              final status = loan.status.toString().split('.').last.replaceAll('_', ' ').toUpperCase();
+              final principal = loan.approvedPrincipalAmount ?? loan.principalAmount;
+              final term = loan.approvedMonths ?? loan.requestedMonths;
+              final reason = loan.reason;
+              final loanId = loan.id;
               final isExpanded = _expandedLoanId == loanId;
 
               return Card(

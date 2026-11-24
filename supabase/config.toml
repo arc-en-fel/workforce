@@ -47,6 +47,8 @@ double_confirm_changes = true
 enable_confirmations = true
 # Require reauthentication before password changes for security
 secure_password_change = true
+# Enable provider for email/password auth
+enabled = true
 
 [functions.invite-employee]
 # The function verifies getUser(JWT) itself, supporting modern signing keys.

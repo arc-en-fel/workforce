@@ -66,6 +66,31 @@ class _AdvancesListScreenState extends State<AdvancesListScreen> {
     }
   }
 
+  bool _isPendingReview(String status) {
+    return status.contains('PENDING');
+  }
+
+  String _getStatusDisplayName(String status) {
+    switch (status) {
+      case 'PENDING_MANAGER_REVIEW':
+        return 'Awaiting Manager Review';
+      case 'PENDING_ADMIN_APPROVAL':
+        return 'Awaiting Admin Approval';
+      case 'SUBMITTED':
+        return 'Submitted';
+      case 'APPROVED':
+        return 'Approved';
+      case 'DISBURSED':
+        return 'Disbursed';
+      case 'REJECTED':
+        return 'Rejected';
+      case 'CANCELLED':
+        return 'Cancelled';
+      default:
+        return status;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -199,7 +224,7 @@ class _AdvancesListScreenState extends State<AdvancesListScreen> {
                             ),
                           ),
                         ),
-                        onTap: status == 'PENDING'
+                        onTap: (_isPendingReview(status) || status == 'APPROVED')
                             ? () => _showAdvanceDetail(advance)
                             : null,
                       ),
@@ -241,7 +266,7 @@ class _AdvancesListScreenState extends State<AdvancesListScreen> {
           ),
         ),
         actions: [
-          if (status == 'PENDING') ...[
+          if (_isPendingReview(status)) ...[
             TextButton(
               onPressed: () => _approveAdvance(advance),
               child: const Text('Approve'),

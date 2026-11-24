@@ -1,0 +1,316 @@
+[ +148 ms] Artifact Instance of 'MaterialFonts' is not required, skipping update.
+[   +3 ms] Artifact Instance of 'GradleWrapper' is not required, skipping update.
+[        ] Artifact Instance of 'AndroidGenSnapshotArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'AndroidInternalBuildArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IOSEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterWebSdk' is not required, skipping update.
+[   +2 ms] Artifact Instance of 'LegacyCanvasKitRemover' is not required, skipping update.
+[   +1 ms] Artifact Instance of 'FlutterSdk' is not required, skipping update.
+[        ] Artifact Instance of 'WindowsEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'MacOSEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'LinuxEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'LinuxFuchsiaSDKArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'MacOSFuchsiaSDKArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterRunnerSDKArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterRunnerDebugSymbols' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FontSubsetArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'PubDependencies' is not required, skipping update.
+[        ] executing: [D:\flutter_windows_3.44.8-stable\flutter/] git -c log.showSignature=false log HEAD -n 1 --pretty=format:%ad --date=iso
+[  +69 ms] Exit code 0 from: git -c log.showSignature=false log HEAD -n 1 --pretty=format:%ad --date=iso
+[   +1 ms] 2026-07-23 10:56:21 -0700
+[  +10 ms] Found 1 files which will be executed as Widget Tests.
+[   +5 ms] Artifact Instance of 'AndroidGenSnapshotArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'AndroidInternalBuildArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IOSEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterWebSdk' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterEngineStamp' is not required, skipping update.
+[        ] Artifact Instance of 'LegacyCanvasKitRemover' is not required, skipping update.
+[   +2 ms] Artifact Instance of 'WindowsEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'MacOSEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'LinuxEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'LinuxFuchsiaSDKArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'MacOSFuchsiaSDKArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterRunnerSDKArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterRunnerDebugSymbols' is not required, skipping update.
+[  +57 ms] Artifact Instance of 'MaterialFonts' is not required, skipping update.
+[        ] Artifact Instance of 'GradleWrapper' is not required, skipping update.
+[        ] Artifact Instance of 'AndroidGenSnapshotArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'AndroidInternalBuildArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IOSEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterWebSdk' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterEngineStamp' is not required, skipping update.
+[        ] Artifact Instance of 'LegacyCanvasKitRemover' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterSdk' is not required, skipping update.
+[        ] Artifact Instance of 'WindowsEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'MacOSEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'LinuxEngineArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'LinuxFuchsiaSDKArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'MacOSFuchsiaSDKArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterRunnerSDKArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FlutterRunnerDebugSymbols' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'IosUsbArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'FontSubsetArtifacts' is not required, skipping update.
+[        ] Artifact Instance of 'PubDependencies' is not required, skipping update.
+[  +12 ms] Skipping pub get: version match.
+[  +96 ms] Found plugin url_launcher at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\url_launcher-6.3.3\
+[   +6 ms] Found plugin url_launcher_windows at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\url_launcher_windows-3.1.6\
+[   +8 ms] Found plugin url_launcher_web at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\url_launcher_web-2.4.3\
+[   +5 ms] Found plugin url_launcher_macos at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\url_launcher_macos-3.2.6\
+[   +2 ms] Found plugin url_launcher_linux at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\url_launcher_linux-3.2.3\
+[   +3 ms] Found plugin url_launcher_ios at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\url_launcher_ios-6.4.2\
+[   +4 ms] Found plugin url_launcher_android at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\url_launcher_android-6.3.33\
+[  +30 ms] Found plugin shared_preferences at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\shared_preferences-2.5.6\
+[   +2 ms] Found plugin shared_preferences_windows at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\shared_preferences_windows-2.4.1\
+[   +2 ms] Found plugin path_provider_windows at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\path_provider_windows-2.3.0\
+[   +7 ms] Found plugin shared_preferences_web at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\shared_preferences_web-2.4.3\
+[   +2 ms] Found plugin shared_preferences_linux at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\shared_preferences_linux-2.4.1\
+[   +2 ms] Found plugin path_provider_linux at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\path_provider_linux-2.2.2\
+[   +3 ms] Found plugin shared_preferences_foundation at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\shared_preferences_foundation-2.5.7\
+[   +2 ms] Found plugin shared_preferences_android at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\shared_preferences_android-2.5.4\
+[   +2 ms] Found plugin jni at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\jni-1.1.2\
+[   +8 ms] Found plugin app_links at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\app_links-7.2.2\
+[   +1 ms] Found plugin app_links_web at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\app_links_web-1.0.5\
+[   +2 ms] Found plugin app_links_linux at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\app_links_linux-1.0.4\
+[   +6 ms] Found plugin geolocator at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\geolocator-14.1.2\
+[   +1 ms] Found plugin geolocator_windows at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\geolocator_windows-0.2.5\
+[   +3 ms] Found plugin geolocator_web at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\geolocator_web-4.1.4\
+[   +1 ms] Found plugin geolocator_linux at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\geolocator_linux-0.2.6\
+[   +1 ms] Found plugin package_info_plus at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\package_info_plus-10.2.2\
+[  +15 ms] Found plugin geolocator_apple at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\geolocator_apple-2.4.3\
+[   +2 ms] Found plugin geolocator_android at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\geolocator_android-5.2.1\
+[   +2 ms] Found plugin flutter_secure_storage at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\flutter_secure_storage-11.2.0\
+[   +2 ms] Found plugin flutter_secure_storage_windows at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\flutter_secure_storage_windows-4.2.2\
+[   +2 ms] Found plugin path_provider at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\path_provider-2.1.6\
+[   +2 ms] Found plugin path_provider_foundation at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\path_provider_foundation-2.6.0\
+[   +9 ms] Found plugin path_provider_android at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\path_provider_android-2.3.1\
+[   +2 ms] Found plugin jni_flutter at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\jni_flutter-1.0.4+1\
+[   +2 ms] Found plugin flutter_secure_storage_web at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\flutter_secure_storage_web-2.1.1\
+[   +2 ms] Found plugin flutter_secure_storage_linux at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\flutter_secure_storage_linux-3.0.3\
+[   +1 ms] Found plugin flutter_secure_storage_darwin at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\flutter_secure_storage_darwin-0.4.3\
+[   +1 ms] Found plugin file_picker at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\file_picker-13.4.0\
+[   +2 ms] Found plugin windows_file_picker at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\windows_file_picker-2.0.2\
+[   +5 ms] Found plugin file_picker_web at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\file_picker_web-4.2.1\
+[   +2 ms] Found plugin file_picker_linux at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\file_picker_linux-2.0.4\
+[   +2 ms] Found plugin file_picker_darwin at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\file_picker_darwin-2.5.1\
+[   +1 ms] Found plugin android_file_picker at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\android_file_picker-2.2.0\
+[  +57 ms] Found plugin url_launcher at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\url_launcher-6.3.3\
+[   +2 ms] Found plugin url_launcher_windows at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\url_launcher_windows-3.1.6\
+[   +2 ms] Found plugin url_launcher_web at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\url_launcher_web-2.4.3\
+[   +3 ms] Found plugin url_launcher_macos at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\url_launcher_macos-3.2.6\
+[   +1 ms] Found plugin url_launcher_linux at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\url_launcher_linux-3.2.3\
+[   +1 ms] Found plugin url_launcher_ios at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\url_launcher_ios-6.4.2\
+[   +1 ms] Found plugin url_launcher_android at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\url_launcher_android-6.3.33\
+[  +17 ms] Found plugin shared_preferences at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\shared_preferences-2.5.6\
+[   +1 ms] Found plugin shared_preferences_windows at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\shared_preferences_windows-2.4.1\
+[   +2 ms] Found plugin path_provider_windows at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\path_provider_windows-2.3.0\
+[   +4 ms] Found plugin shared_preferences_web at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\shared_preferences_web-2.4.3\
+[   +1 ms] Found plugin shared_preferences_linux at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\shared_preferences_linux-2.4.1\
+[   +1 ms] Found plugin path_provider_linux at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\path_provider_linux-2.2.2\
+[   +2 ms] Found plugin shared_preferences_foundation at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\shared_preferences_foundation-2.5.7\
+[   +1 ms] Found plugin shared_preferences_android at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\shared_preferences_android-2.5.4\
+[   +2 ms] Found plugin jni at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\jni-1.1.2\
+[   +5 ms] Found plugin app_links at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\app_links-7.2.2\
+[   +1 ms] Found plugin app_links_web at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\app_links_web-1.0.5\
+[   +2 ms] Found plugin app_links_linux at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\app_links_linux-1.0.4\
+[   +4 ms] Found plugin geolocator at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\geolocator-14.1.2\
+[   +1 ms] Found plugin geolocator_windows at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\geolocator_windows-0.2.5\
+[   +1 ms] Found plugin geolocator_web at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\geolocator_web-4.1.4\
+[   +1 ms] Found plugin geolocator_linux at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\geolocator_linux-0.2.6\
+[        ] Found plugin package_info_plus at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\package_info_plus-10.2.2\
+[   +8 ms] Found plugin geolocator_apple at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\geolocator_apple-2.4.3\
+[   +1 ms] Found plugin geolocator_android at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\geolocator_android-5.2.1\
+[   +1 ms] Found plugin flutter_secure_storage at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\flutter_secure_storage-11.2.0\
+[        ] Found plugin flutter_secure_storage_windows at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\flutter_secure_storage_windows-4.2.2\
+[        ] Found plugin path_provider at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\path_provider-2.1.6\
+[   +1 ms] Found plugin path_provider_foundation at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\path_provider_foundation-2.6.0\
+[   +5 ms] Found plugin path_provider_android at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\path_provider_android-2.3.1\
+[   +1 ms] Found plugin jni_flutter at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\jni_flutter-1.0.4+1\
+[   +2 ms] Found plugin flutter_secure_storage_web at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\flutter_secure_storage_web-2.1.1\
+[   +1 ms] Found plugin flutter_secure_storage_linux at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\flutter_secure_storage_linux-3.0.3\
+[   +1 ms] Found plugin flutter_secure_storage_darwin at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\flutter_secure_storage_darwin-0.4.3\
+[        ] Found plugin file_picker at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\file_picker-13.4.0\
+[   +1 ms] Found plugin windows_file_picker at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\windows_file_picker-2.0.2\
+[   +3 ms] Found plugin file_picker_web at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\file_picker_web-4.2.1\
+[   +1 ms] Found plugin file_picker_linux at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\file_picker_linux-2.0.4\
+[   +1 ms] Found plugin file_picker_darwin at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\file_picker_darwin-2.5.1\
+[   +1 ms] Found plugin android_file_picker at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\android_file_picker-2.2.0\
+[   +5 ms] Generating D:\pagar_book_clone\apps\mobile\android\app\src\main\java\io\flutter\plugins\GeneratedPluginRegistrant.java
+[  +11 ms] Skipping generating GeneratedPluginRegistrant.java because it is up-to-date.
+[   +2 ms] Skipping generating GeneratedPluginRegistrant.h because it is up-to-date.
+[   +2 ms] Skipping generating GeneratedPluginRegistrant.m because it is up-to-date.
+[ +103 ms] executing: C:\Program Files (x86)\Microsoft Visual Studio\Installer\vswhere.exe -format json -products * -utf8 -latest -version 16 -requires Microsoft.VisualStudio.Workload.NativeDesktop Microsoft.VisualStudio.Component.VC.Tools.x86.x64 Microsoft.VisualStudio.Component.VC.CMake.Project
+[  +62 ms] Exit code 0 from: C:\Program Files (x86)\Microsoft Visual Studio\Installer\vswhere.exe -format json -products * -utf8 -latest -version 16 -requires Microsoft.VisualStudio.Workload.NativeDesktop Microsoft.VisualStudio.Component.VC.Tools.x86.x64 Microsoft.VisualStudio.Component.VC.CMake.Project
+[        ] []
+[   +1 ms] executing: C:\Program Files (x86)\Microsoft Visual Studio\Installer\vswhere.exe -format json -products * -utf8 -latest -version 16 -requires Microsoft.VisualStudio.Workload.VCTools Microsoft.VisualStudio.Component.VC.Tools.x86.x64 Microsoft.VisualStudio.Component.VC.CMake.Project
+[  +58 ms] Exit code 0 from: C:\Program Files (x86)\Microsoft Visual Studio\Installer\vswhere.exe -format json -products * -utf8 -latest -version 16 -requires Microsoft.VisualStudio.Workload.VCTools Microsoft.VisualStudio.Component.VC.Tools.x86.x64 Microsoft.VisualStudio.Component.VC.CMake.Project
+[        ] []
+[        ] executing: C:\Program Files (x86)\Microsoft Visual Studio\Installer\vswhere.exe -format json -products * -utf8 -latest -version 16 -prerelease -requires Microsoft.VisualStudio.Workload.NativeDesktop Microsoft.VisualStudio.Component.VC.Tools.x86.x64 Microsoft.VisualStudio.Component.VC.CMake.Project
+[  +56 ms] Exit code 0 from: C:\Program Files (x86)\Microsoft Visual Studio\Installer\vswhere.exe -format json -products * -utf8 -latest -version 16 -prerelease -requires Microsoft.VisualStudio.Workload.NativeDesktop Microsoft.VisualStudio.Component.VC.Tools.x86.x64 Microsoft.VisualStudio.Component.VC.CMake.Project
+[        ] []
+[        ] executing: C:\Program Files (x86)\Microsoft Visual Studio\Installer\vswhere.exe -format json -products * -utf8 -latest -version 16 -prerelease -requires Microsoft.VisualStudio.Workload.VCTools Microsoft.VisualStudio.Component.VC.Tools.x86.x64 Microsoft.VisualStudio.Component.VC.CMake.Project
+[  +56 ms] Exit code 0 from: C:\Program Files (x86)\Microsoft Visual Studio\Installer\vswhere.exe -format json -products * -utf8 -latest -version 16 -prerelease -requires Microsoft.VisualStudio.Workload.VCTools Microsoft.VisualStudio.Component.VC.Tools.x86.x64 Microsoft.VisualStudio.Component.VC.CMake.Project
+[        ] []
+[        ] executing: C:\Program Files (x86)\Microsoft Visual Studio\Installer\vswhere.exe -format json -products * -utf8 -latest -prerelease -all
+[  +37 ms] Exit code 0 from: C:\Program Files (x86)\Microsoft Visual Studio\Installer\vswhere.exe -format json -products * -utf8 -latest -prerelease -all
+[        ] []
+[   +1 ms] Building native assets for windows_x64.
+[  +79 ms] input.json contents:
+           {
+             "assets": {},
+             "config": {
+               "build_asset_types": [
+                 "code_assets/code"
+               ],
+               "extensions": {
+                 "code_assets": {
+                   "link_mode_preference": "dynamic",
+                   "target_architecture": "x64",
+                   "target_os": "windows"
+                 }
+               },
+               "linking_enabled": false
+             },
+             "out_dir_shared": "D:\\pagar_book_clone\\apps\\mobile\\.dart_tool\\hooks_runner\\shared\\objective_c\\build\\",
+             "out_file": "D:\\pagar_book_clone\\apps\\mobile\\.dart_tool\\hooks_runner\\objective_c\\8e04c28b44\\output.json",
+             "package_name": "objective_c",
+             "package_root": "C:\\Users\\deepa\\AppData\\Local\\Pub\\Cache\\hosted\\pub.dev\\objective_c-9.5.0\\",
+             "user_defines": {}
+           }
+[   +5 ms] output.json contents:
+           {
+             "assets_for_linking": {},
+             "status": "success",
+             "timestamp": "2026-11-23 11:28:26.000"
+           }
+[   +3 ms] Skipping build for objective_c in D:\pagar_book_clone\apps\mobile\.dart_tool\hooks_runner\objective_c\8e04c28b44\. Last build on 2026-11-23 11:28:26.000.
+[   +7 ms] Building native assets for windows_x64 done.
+[  +31 ms] Writing native assets json to file:///D:/pagar_book_clone/apps/mobile/build/native_assets/windows/native_assets.json.
+[   +3 ms] Writing D:\pagar_book_clone\apps\mobile\build\native_assets\windows\native_assets.json done.
+[ +170 ms] running test package with arguments: [--no-color, --chain-stack-traces, --, file:///D:/pagar_book_clone/apps/mobile/test/phase5_integration_test.dart?]
+00:00 +0: loading D:/pagar_book_clone/apps/mobile/test/phase5_integration_test.dart
+[ +140 ms] test 0: starting test D:/pagar_book_clone/apps/mobile/test/phase5_integration_test.dart
+[  +10 ms] Stopping scan for flutter_test_config.dart; found project root at D:\pagar_book_clone\apps\mobile
+[   +4 ms] Compiler will use the following file as its incremental dill file: C:\Users\deepa\AppData\Local\Temp\flutter_tools.71af95ce\flutter_test_compiler.2a27640\output.dill
+[        ] Listening to compiler controller...
+[   +7 ms] Compiling file:///C:/Users/deepa/AppData/Local/Temp/flutter_tools.71af95ce/flutter_test_listener.2af7896c/listener.dart
+[  +34 ms] Found plugin url_launcher at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\url_launcher-6.3.3\
+[   +1 ms] Found plugin url_launcher_windows at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\url_launcher_windows-3.1.6\
+[   +2 ms] Found plugin url_launcher_web at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\url_launcher_web-2.4.3\
+[   +2 ms] Found plugin url_launcher_macos at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\url_launcher_macos-3.2.6\
+[   +1 ms] Found plugin url_launcher_linux at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\url_launcher_linux-3.2.3\
+[   +1 ms] Found plugin url_launcher_ios at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\url_launcher_ios-6.4.2\
+[   +1 ms] Found plugin url_launcher_android at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\url_launcher_android-6.3.33\
+[  +14 ms] Found plugin shared_preferences at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\shared_preferences-2.5.6\
+[   +2 ms] Found plugin shared_preferences_windows at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\shared_preferences_windows-2.4.1\
+[   +2 ms] Found plugin path_provider_windows at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\path_provider_windows-2.3.0\
+[   +4 ms] Found plugin shared_preferences_web at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\shared_preferences_web-2.4.3\
+[   +1 ms] Found plugin shared_preferences_linux at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\shared_preferences_linux-2.4.1\
+[   +1 ms] Found plugin path_provider_linux at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\path_provider_linux-2.2.2\
+[   +1 ms] Found plugin shared_preferences_foundation at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\shared_preferences_foundation-2.5.7\
+[   +1 ms] Found plugin shared_preferences_android at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\shared_preferences_android-2.5.4\
+[   +2 ms] Found plugin jni at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\jni-1.1.2\
+[   +5 ms] Found plugin app_links at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\app_links-7.2.2\
+[   +1 ms] Found plugin app_links_web at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\app_links_web-1.0.5\
+[   +1 ms] Found plugin app_links_linux at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\app_links_linux-1.0.4\
+[   +4 ms] Found plugin geolocator at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\geolocator-14.1.2\
+[   +1 ms] Found plugin geolocator_windows at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\geolocator_windows-0.2.5\
+[   +1 ms] Found plugin geolocator_web at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\geolocator_web-4.1.4\
+[   +1 ms] Found plugin geolocator_linux at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\geolocator_linux-0.2.6\
+[   +1 ms] Found plugin package_info_plus at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\package_info_plus-10.2.2\
+[   +6 ms] Found plugin geolocator_apple at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\geolocator_apple-2.4.3\
+[   +1 ms] Found plugin geolocator_android at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\geolocator_android-5.2.1\
+[   +1 ms] Found plugin flutter_secure_storage at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\flutter_secure_storage-11.2.0\
+[   +1 ms] Found plugin flutter_secure_storage_windows at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\flutter_secure_storage_windows-4.2.2\
+[   +1 ms] Found plugin path_provider at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\path_provider-2.1.6\
+[   +1 ms] Found plugin path_provider_foundation at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\path_provider_foundation-2.6.0\
+[   +5 ms] Found plugin path_provider_android at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\path_provider_android-2.3.1\
+[   +1 ms] Found plugin jni_flutter at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\jni_flutter-1.0.4+1\
+[   +2 ms] Found plugin flutter_secure_storage_web at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\flutter_secure_storage_web-2.1.1\
+[   +1 ms] Found plugin flutter_secure_storage_linux at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\flutter_secure_storage_linux-3.0.3\
+[        ] Found plugin flutter_secure_storage_darwin at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\flutter_secure_storage_darwin-0.4.3\
+[        ] Found plugin file_picker at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\file_picker-13.4.0\
+[   +1 ms] Found plugin windows_file_picker at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\windows_file_picker-2.0.2\
+[   +3 ms] Found plugin file_picker_web at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\file_picker_web-4.2.1\
+[   +1 ms] Found plugin file_picker_linux at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\file_picker_linux-2.0.4\
+[   +1 ms] Found plugin file_picker_darwin at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\file_picker_darwin-2.5.1\
+[   +1 ms] Found plugin android_file_picker at C:\Users\deepa\AppData\Local\Pub\Cache\hosted\pub.dev\android_file_picker-2.2.0\
+[   +5 ms] Skipping generating dart_plugin_registrant.dart because it is up-to-date.
+[   +3 ms] D:\flutter_windows_3.44.8-stable\flutter\bin\cache\dart-sdk\bin\dartaotruntime.exe D:\flutter_windows_3.44.8-stable\flutter\bin\cache\dart-sdk\bin\snapshots\frontend_server_aot.dart.snapshot --sdk-root D:\flutter_windows_3.44.8-stable\flutter\bin\cache\artifacts\engine\common\flutter_patched_sdk/ --incremental --no-print-incremental-dependencies --target=flutter --experimental-emit-debug-metadata -DFLUTTER_VERSION=3.44.8 -DFLUTTER_CHANNEL=stable -DFLUTTER_GIT_URL=https://github.com/flutter/flutter.git -DFLUTTER_FRAMEWORK_REVISION=058e0af2c2 -DFLUTTER_ENGINE_REVISION=0cd610717b -DFLUTTER_DART_VERSION=3.12.2 --output-dill C:\Users\deepa\AppData\Local\Temp\flutter_tools.71af95ce\flutter_test_compiler.2a27640\output.dill --packages D:\pagar_book_clone\apps\mobile\.dart_tool\package_config.json -Ddart.vm.profile=false -Ddart.vm.product=false --enable-asserts --track-widget-creation --initialize-from-dill D:\pagar_book_clone\apps\mobile\build\test_cache\build\e09161ed6a8240f7110db5db6f6e90b3.cache.dill.track.dill --verbosity=error --enable-experiment=alternative-invalidation-strategy
+[  +11 ms] <- compile file:///C:/Users/deepa/AppData/Local/Temp/flutter_tools.71af95ce/flutter_test_listener.2af7896c/listener.dart
+[+2151 ms] <- accept
+[   +1 ms] <- reset
+[        ] Compiling file:///C:/Users/deepa/AppData/Local/Temp/flutter_tools.71af95ce/flutter_test_listener.2af7896c/listener.dart took 2305ms
+[        ] test 0: starting test device
+[   +2 ms] test 0: awaiting connection to test device
+[   +1 ms] test 0: VM Service uri is not available
+[   +4 ms] test 0: test harness socket server is running at port:51546
+[   +2 ms] Using this directory for fonts configuration: C:\Users\deepa\AppData\Local\Temp\flutter_tools.71af95ce\flutter_test_fonts.bf3b2baf
+[   +2 ms] test 0: Starting flutter_tester process with command=[D:\flutter_windows_3.44.8-stable\flutter\bin\cache\artifacts\engine\windows-x64\flutter_tester.exe, --disable-vm-service, --enable-checked-mode, --verify-entry-points, --enable-software-rendering, --skia-deterministic-rendering, --enable-dart-profiling, --non-interactive, --use-test-fonts, --disable-asset-fonts, --packages=D:\pagar_book_clone\apps\mobile\.dart_tool\package_config.json, --flutter-assets-dir=D:\pagar_book_clone\apps\mobile\build\unit_test_assets, C:\Users\deepa\AppData\Local\Temp\flutter_tools.71af95ce\flutter_test_listener.2af7896c\listener.dart.dill], environment={FLUTTER_TEST: true, FONTCONFIG_FILE: C:\Users\deepa\AppData\Local\Temp\flutter_tools.71af95ce\flutter_test_fonts.bf3b2baf/fonts.conf, SERVER_PORT: 51546, APP_NAME: workforce_app, UNIT_TEST_ASSETS: D:\pagar_book_clone\apps\mobile\build\unit_test_assets, PATH: D:\pagar_book_clone\apps\mobile\build\native_assets\windows\;C:\Windows\system32;C:\Windows;C:\Windows\System32\Wbem;C:\Windows\System32\WindowsPowerShell\v1.0\;C:\Windows\System32\OpenSSH\;C:\Program Files (x86)\NVIDIA Corporation\PhysX\Common;C:\Windows\system32;C:\Windows;C:\Windows\System32\Wbem;C:\Windows\System32\WindowsPowerShell\v1.0\;C:\Windows\System32\OpenSSH\;C:\Program Files\dotnet\;C:\ProgramData\chocolatey\bin;C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR;C:\Program Files (x86)\cloudflared\;C:\Users\deepa\.local\bin;C:\Program Files\komorebi\bin\;C:\Program Files\whkd\bin\;C:\Program Files\Docker\Docker\resources\bin;C:\Program Files\nodejs\;D:\flutter_windows_3.44.8-stable\flutter\bin;C:\Program Files\Git\cmd;C:\Program Files\MySQL\MySQL Shell 8.0\bin\;C:\Users\deepa\.local\bin;C:\Users\deepa\AppData\Local\hermes\bin;C:\Users\deepa\AppData\Local\Programs\Python\Python313\Scripts\;C:\Users\deepa\AppData\Local\Programs\Python\Python313\;C:\Users\deepa\AppData\Local\Programs\Python\Launcher\;C:\Users\deepa\AppData\Local\Microsoft\WindowsApps;C:\Users\deepa\AppData\Local\Programs\mongosh\;C:\Users\deepa\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\deepa\AppData\Local\GitHubDesktop\bin;C:\Users\deepa\AppData\Local\Programs\Ollama;D:\flutter_windows_3.35.5-stable\flutter\bin;C:\Users\deepa\AppData\Local\Programs\Antigravity IDE\bin;C:\Users\deepa\AppData\Local\Microsoft\WinGet\Packages\BurntSushi.ripgrep.MSVC_Microsoft.Winget.Source_8wekyb3d8bbwe\ripgrep-15.1.0-x86_64-pc-windows-msvc;C:\Users\deepa\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.1.2-full_build\bin;C:\Users\deepa\AppData\Local\Programs\Kiro\bin;C:\Users\deepa\AppData\Roaming\npm;C:\Users\deepa\AppData\Local\Programs\Microsoft VS Code\bin\copilot-shim;C:\Users\deepa\AppData\Local\Android\Sdk\platform-tools;D:\flutter_windows_3.44.8-stable\flutter\bin\mingit\cmd}
+[   +8 ms] test 0: Started flutter_tester process at pid 2784
+[ +517 ms] test 0: connected to test device, now awaiting test result
+[   +2 ms] test 0: Waiting for test harness or tests to finish
+00:00 +0: Phase 5 AdvancePolicy Model Tests AdvancePolicy JSON serialization roundtrip
+00:00 +1: Phase 5 AdvancePolicy Model Tests AdvancePolicy preserves numeric precision
+00:00 +2: Phase 5 AdvanceRequest Model Tests AdvanceRequest creation with SUBMITTED status
+00:00 +3: Phase 5 AdvanceRequest Model Tests AdvanceRequest status transition SUBMITTED → APPROVED
+00:00 +4: Phase 5 AdvanceRequest Model Tests AdvanceRequest status transition APPROVED → DISBURSED
+00:00 +5: Phase 5 AdvanceRequest Model Tests AdvanceRequest JSON serialization roundtrip
+00:00 +6: Phase 5 AdvanceRequest Model Tests AdvanceRequest preserves financial precision
+00:00 +7: Phase 5 LoanPolicy Model Tests LoanPolicy JSON serialization roundtrip
+00:00 +8: Phase 5 LoanPolicy Model Tests LoanPolicy preserves interest rate precision
+00:00 +9: Phase 5 LoanApplication Model Tests LoanApplication creation with SUBMITTED status
+00:00 +10: Phase 5 LoanApplication Model Tests LoanApplication JSON serialization roundtrip
+00:00 +11: Phase 5 LoanApplication Model Tests LoanApplication preserves loan calculation precision
+00:00 +12: Phase 5 LoanApplication Model Tests LoanApplication status transition workflow
+00:00 +13: Phase 5 LoanScheduleEntry Model Tests LoanScheduleEntry JSON serialization roundtrip
+00:00 +14: Phase 5 LoanScheduleEntry Model Tests LoanScheduleEntry tracks payment status
+00:00 +15: Phase 5 AdvanceRepayment Model Tests AdvanceRepayment JSON serialization roundtrip
+00:00 +16: Phase 5 LoanRepayment Model Tests LoanRepayment JSON serialization roundtrip
+00:00 +17: Phase 5 RequestAdvanceScreen Form Validation shows error when amount is empty
+00:00 +18: Phase 5 RequestAdvanceScreen Form Validation form accepts positive decimal amounts
+00:01 +19: Phase 5 ApplyLoanScreen Form Validation form renders with all required fields
+00:01 +20: Phase 5 ApplyLoanScreen Form Validation form accepts valid loan parameters
+00:01 +21: Phase 5 AdvanceBalance Model Tests AdvanceBalance tracks repayment status
+00:01 +22: Phase 5 AdvanceBalance Model Tests AdvanceBalance marks as paid when outstanding is zero
+00:01 +23: Phase 5 LoanBalance Model Tests LoanBalance tracks repayment status
+00:01 +24: Phase 5 LoanBalance Model Tests LoanBalance marks as paid when outstanding is zero
+[+1318 ms] test 0: Test harness is no longer needed by test process
+[        ] test 0: finished
+[   +1 ms] test 0: cleaning up...
+[        ] test 0: ensuring test device is terminated.
+[        ] test 0: Terminating flutter_tester process
+[        ] test 0: Shutting down DevTools server
+[        ] test 0: Test process is no longer needed by test harness
+[   +2 ms] test 0: Shutting down test harness socket server
+[  +26 ms] test 0: flutter_tester process at pid 2784 exited with code=-1
+[   +1 ms] test 0: deleting temporary directory
+[  +10 ms] test 0: finished
+00:01 +25: All tests passed!
+[  +11 ms] Deleting C:\Users\deepa\AppData\Local\Temp\flutter_tools.71af95ce\flutter_test_compiler.2a27640...
+[  +15 ms] killing pid 26568
+[  +80 ms] Deleting C:\Users\deepa\AppData\Local\Temp\flutter_tools.71af95ce\flutter_test_fonts.bf3b2baf...
+[   +6 ms] test package returned with exit code 0
+[   +5 ms] Runtime for phase TestRunner: Wall-clock: 0:00:04.500979; combined: 0:00:04.501001.
+[   +5 ms] Runtime for phase Compile: Wall-clock: 0:00:02.306137; combined: 0:00:02.306158.
+[   +1 ms] Runtime for phase Run: Wall-clock: 0:00:01.859870; combined: 0:00:01.859873.
+[        ] Runtime for phase CoverageTotal: Wall-clock: 0:00:00.000000; combined: 0:00:00.000000.
+[   +1 ms] Runtime for phase CoverageCollect: Wall-clock: 0:00:00.000000; combined: 0:00:00.000000.
+[   +1 ms] Runtime for phase CoverageParseJson: Wall-clock: 0:00:00.000000; combined: 0:00:00.000000.
+[   +2 ms] Runtime for phase CoverageAddHitmap: Wall-clock: 0:00:00.000000; combined: 0:00:00.000000.
+[   +3 ms] Runtime for phase CoverageDataCollect: Wall-clock: 0:00:00.000000; combined: 0:00:00.000000.
+[   +4 ms] Runtime for phase WatcherFinishedTest: Wall-clock: 0:00:00.000498; combined: 0:00:00.000499.
+[  +14 ms] "flutter test" took 5,757ms.
+[  +80 ms] Running 3 shutdown hooks
+[   +5 ms] Shutdown hooks complete
+[ +119 ms] exiting with code 0
