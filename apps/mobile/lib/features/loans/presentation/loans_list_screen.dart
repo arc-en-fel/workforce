@@ -70,29 +70,6 @@ class _LoansListScreenState extends State<LoansListScreen> {
     return status.contains('PENDING');
   }
 
-  String _getStatusDisplayName(String status) {
-    switch (status) {
-      case 'PENDING_MANAGER_REVIEW':
-        return 'Awaiting Manager Review';
-      case 'PENDING_ADMIN_APPROVAL':
-        return 'Awaiting Admin Approval';
-      case 'SUBMITTED':
-        return 'Submitted';
-      case 'APPROVED':
-        return 'Approved';
-      case 'ACTIVE':
-        return 'Active';
-      case 'REJECTED':
-        return 'Rejected';
-      case 'CANCELLED':
-        return 'Cancelled';
-      case 'CLOSED':
-        return 'Closed';
-      default:
-        return status;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(

@@ -1,0 +1,313 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "summary": "Authorization binding and schema alignment partially fixed; critical blockers remain: source column verification, test coverage disabled, race condition on finalized period check, and unreachable employee form entry points.",
+  "deduped_findings": [
+    {
+      "issue": "source_advance_id and source_loan_id columns may not exist in payroll_adjustments",
+      "severity": "CRITICAL",
+      "confidence": "HIGH",
+      "details": "Both reviewers flag that idempotency checks query these columns but their existence is not verified. If these columns are missing from migration 202611200012, the first repayment attempt will fail with a column-not-found error. Schema migration dependencies must be verified.",
+      "files": ["supabase/migrations/202611200012_payroll_advances_loans_integration.sql", "supabase/migrations/202611200015_phase5_fixes.sql"],
+      "action_required": "Verify source_advance_id and source_loan_id columns are defined in payroll_adjustments before 202611200015 is applied"
+    },
+    {
+      "issue": "Finalized period check is not atomic; race condition allows deductions into concurrent finalization",
+      "severity": "CRITICAL",
+      "confidence": "HIGH",
+      "details": "Both reviewers confirm the status='finalized' check executes before INSERT but is not protected by a lock. Another process could finalize the period between check and INSERT, allowing a deduction into already-finalized payroll, violating immutability guarantee.",
+      "files": ["supabase/migrations/202611200015_phase5_fixes.sql"],
+      "action_required": "Add SELECT ... FOR UPDATE lock on payroll_period row during check-and-insert to enforce atomicity"
+    },
+    {
+      "issue": "Phase 5 test coverage remains disabled; .disabled test files not executed",
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "details": "Both reviewers confirm phase5_loans_screen_test.dart.disabled, workflow_verification_test.dart.disabled, and workflows_6_verification_test.dart.disabled remain with .disabled extensions. Only phase5_integration_test.dart is enabled but no execution evidence provided. Claim of 114 passing tests (89 regression + 25 Phase 5) cannot be verified without execution logs.",
+      "files": ["apps/mobile/test/phase5_loans_screen_test.dart.disabled", "apps/mobile/test/workflow_verification_test.dart.disabled", "apps/mobile/test/workflows_6_verification_test.dart.disabled", "apps/mobile/test/phase5_integration_test.dart"],
+      "action_required": "Remove .disabled extensions from test files; execute 'flutter test' and provide execution logs showing all Phase 5 tests passing"
+    },
+    {
+      "issue": "Employee form entry screens (/advances/request, /loans/apply) unreachable from UI",
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "details": "GPT explicitly flags: 'Request Advance and Apply for Loan screens exist and are registered but have no UI entry. Employees cannot initiate new requests without deep links or external routing.' Navigation added for list screens (/my-advances, /my-loans) but forms lack discoverable entry point in settings menu or list screens.",
+      "files": ["apps/mobile/lib/app/settings_screen.dart", "apps/mobile/lib/features/advances/presentation/my_advances_screen.dart", "apps/mobile/lib/features/loans/presentation/my_loans_screen.dart"],
+      "action_required": "Add 'Request Advance' and 'Apply for Loan' menu items to settings_screen, or add '+' button to list screens linking to form entry points"
+    },
+    {
+      "issue": "Idempotency key includes admin ID; different admins can create duplicate deductions",
+      "severity": "HIGH",
+      "confidence": "MEDIUM",
+      "details": "Fable flags: 'The source_key is MD5(advance_id || period_id || v_admin_id). If two different admins attempt to record the same repayment, they generate different keys and both inserts succeed, creating duplicate deductions.' This violates the financial invariant that one advance+period pair generates only one deduction.",
+      "files": ["supabase/migrations/202611200015_phase5_fixes.sql"],
+      "action_required": "Remove admin ID from idempotency key; use MD5(advance_id || period_id) only, or enforce UNIQUE constraint on (company_id, period_id, source_advance_id)"
+    },
+    {
+      "issue": "Payroll calculation schema encoding unverified",
+      "severity": "HIGH",
+      "confidence": "MEDIUM",
+      "details": "GPT flags: 'Phase 1–4 payroll functions must be audited to confirm they use quantity × unit_rate encoding for adjustments. If functions expect a direct amount column, compensation calculations will fail silently.' Repayment RPCs insert using this encoding; backward compatibility must be verified.",
+      "files": ["supabase/migrations/202611200004_payroll_base.sql", "supabase/migrations/202611200015_phase5_fixes.sql"],
+      "action_required": "Audit calculate_payroll_net() and other Phase 1–4 payroll functions to verify they compute using quantity * unit_rate for all adjustment kinds"
+    },
+    {
+      "issue": "Authorization binding confirmed (p_actor_id removed, bound to auth.uid())",
+      "severity": "INFO",
+      "confidence": "HIGH",
+      "details": "Both reviewers confirm: removed p_actor_id parameter from both record_advance_repayment_in_payroll and record_loan_repayment_in_payroll; now extracts authenticated user via auth.uid() and verifies membership in company before executing privileged operation. Closes privilege escalation gap from blocker B2.",
+      "files": ["supabase/migrations/202611200015_phase5_fixes.sql"],
+      "status": "ADDRESSED"
+    },
+    {
+      "issue": "Finalized payroll immutability check added",
+      "severity": "INFO",
+      "confidence": "HIGH",
+      "details": "Both reviewers confirm: Both repayment functions now check v_period.status = 'finalized' before deductions. Combined with existing Phase 1–4 triggers, this enforces immutability on closed periods. Note: check is not atomic (race condition remains).",
+      "files": ["supabase/migrations/202611200015_phase5_fixes.sql"],
+      "status": "PARTIALLY_ADDRESSED"
+    },
+    {
+      "issue": "Payroll_adjustments schema corrected (quantity × unit_rate pattern)",
+      "severity": "INFO",
+      "confidence": "HIGH",
+      "details": "Both reviewers confirm: INSERT now uses kind='deduction', category='advance_recovery' or 'loan_repayment', quantity=1, unit_rate=p_amount instead of non-existent amount/description columns. Aligns with actual payroll schema.",
+      "files": ["supabase/migrations/202611200015_phase5_fixes.sql"],
+      "status": "ADDRESSED"
+    },
+    {
+      "issue": "Flutter type safety improved (unsafe Map casts removed)",
+      "severity": "INFO",
+      "confidence": "HIGH",
+      "details": "Both reviewers confirm: my_advances_screen and my_loans_screen now import AdvanceRequest and LoanApplication models; access properties directly instead of Map casting. Status enums corrected to actual backend values (PENDING_MANAGER_REVIEW, PENDING_ADMIN_APPROVAL).",
+      "files": ["apps/mobile/lib/features/advances/presentation/my_advances_screen.dart", "apps/mobile/lib/features/loans/presentation/my_loans_screen.dart"],
+      "status": "ADDRESSED"
+    },
+    {
+      "issue": "Navigation role-based routing added",
+      "severity": "INFO",
+      "confidence": "HIGH",
+      "details": "Both reviewers confirm: settings_screen now routes employees to /my-advances and /my-loans; admins to /advances and /loans. Fixes earlier issue where employees couldn't navigate to their own advances.",
+      "files": ["apps/mobile/lib/app/settings_screen.dart"],
+      "status": "ADDRESSED"
+    },
+    {
+      "issue": "Loan repayment ledger entry now created (atomicity restored)",
+      "severity": "INFO",
+      "confidence": "MEDIUM",
+      "details": "Both reviewers note: record_loan_repayment_in_payroll now creates both loan_repayments and payroll_adjustments entries atomically, matching the advance repayment pattern. Prevents partial state where payroll is debited but ledger unrecorded.",
+      "files": ["supabase/migrations/202611200015_phase5_fixes.sql"],
+      "status": "ADDRESSED"
+    },
+    {
+      "issue": "Outstanding balance calculation failure may be silent",
+      "severity": "MEDIUM",
+      "confidence": "LOW",
+      "details": "Fable flags: 'If calculate_*_outstanding_balance raises exception or returns no rows, v_outstanding gets NULL, coerced to 0, then repayment rejected with generic INSUFFICIENT_OUTSTANDING_BALANCE instead of actual error.' Caller loses visibility into whether functions exist or failed.",
+      "files": ["supabase/migrations/202611200015_phase5_fixes.sql"],
+      "action_required": "Add explicit error handling if calculate_advance_outstanding_balance or calculate_loan_outstanding_balance return NULL or raise exception"
+    },
+    {
+      "issue": "Loan repayment schedule reconciliation missing",
+      "severity": "MEDIUM",
+      "confidence": "LOW",
+      "details": "GPT flags: 'RPC does not validate or update loan_repayment_schedules. Payments and schedule bookkeeping can diverge.' If loan has explicit installment schedule with due dates, repayment amount should be validated against scheduled amount and schedule should be updated with payment record.",
+      "files": ["supabase/migrations/202611200015_phase5_fixes.sql"],
+      "action_required": "Add validation and update logic for loan_repayment_schedules (if Phase 5 loans require scheduled installments)"
+    }
+  ],
+  "unchecked_plan_items": [
+    {
+      "item_number": 1,
+      "description": "Fix record_advance_repayment_in_payroll RPC — replace source_item_id with source_advance_id",
+      "status": "PARTIAL",
+      "note": "Schema column names corrected but source_advance_id column existence unverified"
+    },
+    {
+      "item_number": 2,
+      "description": "Fix record_loan_repayment_in_payroll RPC — replace source_item_id with source_loan_id, fix 4-column return",
+      "status": "PARTIAL",
+      "note": "Schema names corrected but column existence unverified; 4-column return structure added but not tested"
+    },
+    {
+      "item_number": 3,
+      "description": "Remove p_actor_id parameter from record_advance_repayment_in_payroll, extract from auth.uid()",
+      "status": "ADDRESSED",
+      "note": "Confirmed by both reviewers"
+    },
+    {
+      "item_number": 4,
+      "description": "Remove p_actor_id parameter from record_loan_repayment_in_payroll, extract from auth.uid()",
+      "status": "ADDRESSED",
+      "note": "Confirmed by both reviewers"
+    },
+    {
+      "item_number": 5,
+      "description": "Audit privileged RPCs in migration 202611200013_advances_commands.sql",
+      "status": "UNCHECKED",
+      "note": "No evidence of audit; auth.uid() binding not confirmed for advance approval/rejection/disbursement"
+    },
+    {
+      "item_number": 6,
+      "description": "Audit privileged RPCs in migration 202611200014_loans_commands.sql",
+      "status": "UNCHECKED",
+      "note": "No evidence of audit; auth.uid() binding not confirmed for loan approval/rejection/disbursement"
+    },
+    {
+      "item_number": 7,
+      "description": "Add period status validation and date window checks to advance repayment",
+      "status": "PARTIAL",
+      "note": "Period finalization check added but date window and balance checks not explicitly verified"
+    },
+    {
+      "item_number": 8,
+      "description": "Add idempotency support to advance repayment",
+      "status": "PARTIAL",
+      "note": "Idempotency check structure added but admin-ID inclusion creates duplicate risk"
+    },
+    {
+      "item_number": 9,
+      "description": "Add ledger insert (advance_repayments) to advance repayment",
+      "status": "ADDRESSED",
+      "note": "Confirmed by both reviewers"
+    },
+    {
+      "item_number": 10,
+      "description": "Apply pre-insertion and ledger fixes to loan repayment",
+      "status": "ADDRESSED",
+      "note": "Confirmed by both reviewers for ledger; balance/date checks not explicitly verified"
+    },
+    {
+      "item_number": 11,
+      "description": "Verify route registration in workforce_app.dart",
+      "status": "UNCHECKED",
+      "note": "No evidence routes were verified; both reviewers note unreachable form entry points"
+    },
+    {
+      "item_number": 12,
+      "description": "Update role-based navigation in settings_screen.dart",
+      "status": "ADDRESSED",
+      "note": "Confirmed by both reviewers; note: form entry points still unreachable"
+    },
+    {
+      "item_number": 13,
+      "description": "Fix my_advances_screen type safety",
+      "status": "ADDRESSED",
+      "note": "Confirmed by both reviewers"
+    },
+    {
+      "item_number": 14,
+      "description": "Fix my_loans_screen type safety",
+      "status": "ADDRESSED",
+      "note": "Confirmed by both reviewers"
+    },
+    {
+      "item_number": 15,
+      "description": "Update success check in request_advance_screen",
+      "status": "ADDRESSED",
+      "note": "Confirmed by reviewers to accept PENDING statuses as success"
+    },
+    {
+      "item_number": 16,
+      "description": "Update success check in apply_loan_screen",
+      "status": "ADDRESSED",
+      "note": "Confirmed by reviewers"
+    },
+    {
+      "item_number": 17,
+      "description": "Add _isPendingReview helper to advances_list_screen",
+      "status": "ADDRESSED",
+      "note": "Confirmed by reviewers"
+    },
+    {
+      "item_number": 18,
+      "description": "Add _isPendingReview helper to loans_list_screen",
+      "status": "ADDRESSED",
+      "note": "Confirmed by reviewers"
+    },
+    {
+      "item_number": 19,
+      "description": "Replace placeholder assertions in phase5_rls_and_operations.sql",
+      "status": "UNCHECKED",
+      "note": "No evidence; file not reviewed; test execution not provided"
+    },
+    {
+      "item_number": 20,
+      "description": "Enable phase5_integration_test.dart",
+      "status": "PARTIAL",
+      "note": "File exists but execution evidence missing; Fable reports 26 tests but no logs provided"
+    },
+    {
+      "item_number": 21,
+      "description": "Enable phase5_loans_screen_test.dart",
+      "status": "NOT_ADDRESSED",
+      "note": "File still has .disabled extension; not enabled"
+    },
+    {
+      "item_number": 22,
+      "description": "Create phase5_navigation_test.dart",
+      "status": "UNCHECKED",
+      "note": "No evidence file created"
+    },
+    {
+      "item_number": 23,
+      "description": "Create phase5_status_handling_test.dart",
+      "status": "UNCHECKED",
+      "note": "No evidence file created"
+    },
+    {
+      "item_number": 24,
+      "description": "Create phase5_type_safety_test.dart",
+      "status": "UNCHECKED",
+      "note": "No evidence file created"
+    },
+    {
+      "item_number": 25,
+      "description": "Run SQL verification suite (npm.cmd --prefix scripts/db run test:native)",
+      "status": "UNCHECKED",
+      "note": "No execution logs provided; claim of passing tests not verified"
+    },
+    {
+      "item_number": 26,
+      "description": "Run Flutter analysis (flutter analyze)",
+      "status": "UNCHECKED",
+      "note": "No execution logs provided"
+    },
+    {
+      "item_number": 27,
+      "description": "Run Flutter existing tests (flutter test --reporter expanded)",
+      "status": "UNCHECKED",
+      "note": "No execution logs provided; regression verification missing"
+    },
+    {
+      "item_number": 28,
+      "description": "Run Flutter Phase 5 tests (flutter test -- test/phase5*)",
+      "status": "UNCHECKED",
+      "note": "No execution logs provided; .disabled files cannot be executed"
+    },
+    {
+      "item_number": 29,
+      "description": "Verify Git working directory preservation",
+      "status": "UNCHECKED",
+      "note": "No git status output provided"
+    },
+    {
+      "item_number": 30,
+      "description": "Create PHASE5_REPAIR_COMPLETION_REPORT.md",
+      "status": "UNCHECKED",
+      "note": "No evidence report was generated"
+    }
+  ],
+  "recommendation": "PAUSE FOR RESOLUTION — Five critical blockers prevent approval: (1) source column existence unverified, (2) finalized period check not atomic, (3) test coverage disabled, (4) form entry unreachable, (5) idempotency key duplicates. All must be resolved before hosted deployment. After fixes, re-run verification commands and provide execution logs.",
+  "metadata": {
+    "review_date": "2026-11-24",
+    "reviewers": ["Fable", "GPT"],
+    "total_findings": 13,
+    "critical_blockers": 5,
+    "high_severity": 5,
+    "medium_severity": 2,
+    "plan_items_total": 30,
+    "plan_items_addressed": 12,
+    "plan_items_partial": 6,
+    "plan_items_unchecked": 12
+  }
+}

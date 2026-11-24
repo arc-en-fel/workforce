@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import '../../../services/advances_service.dart';
 import '../../../models/advance.dart';
 import '../../workspace/domain/models.dart';
@@ -66,6 +67,11 @@ class _MyAdvancesScreenState extends State<MyAdvancesScreen> {
             onPressed: _reload,
           ),
         ],
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => context.go('/advances/request'),
+        tooltip: 'Request Advance',
+        child: const Icon(Icons.add),
       ),
       body: FutureBuilder<List<AdvanceRequest>>(
         future: _advancesFuture,

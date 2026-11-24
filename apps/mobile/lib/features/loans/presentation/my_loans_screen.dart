@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import '../../../services/loans_service.dart';
 import '../../../models/loan.dart';
 import '../../workspace/domain/models.dart';
@@ -71,6 +72,11 @@ class _MyLoansScreenState extends State<MyLoansScreen> {
             onPressed: _reload,
           ),
         ],
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => context.go('/loans/apply'),
+        tooltip: 'Apply for Loan',
+        child: const Icon(Icons.add),
       ),
       body: FutureBuilder<List<LoanApplication>>(
         future: _loansFuture,

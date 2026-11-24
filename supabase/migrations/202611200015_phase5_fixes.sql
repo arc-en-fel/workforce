@@ -147,17 +147,31 @@ BEGIN
     RETURN;
   END IF;
   
-  -- Use provided source key or generate idempotent key
-  v_source_key := COALESCE(p_source_key, MD5(p_advance_id::TEXT || p_payroll_period_id::TEXT || v_admin_id::TEXT)::TEXT);
+  -- Use provided source key or generate idempotent key (without admin_id to prevent duplicates)
+  v_source_key := COALESCE(p_source_key, MD5(p_advance_id::TEXT || p_payroll_period_id::TEXT)::TEXT);
   v_idempotency_key := v_source_key;
   
-  -- Check for duplicate deduction (idempotency)
+  -- Lock the period row for atomic check-and-insert
+  -- This prevents race condition where period could finalize between check and insert
+  SELECT * INTO v_period
+  FROM public.payroll_periods
+  WHERE company_id = p_company_id AND id = p_payroll_period_id
+  FOR UPDATE;
+  
+  -- Recheck finalization status after lock (may have changed)
+  IF v_period.status = 'finalized' THEN
+    RETURN QUERY SELECT NULL::UUID, NULL::UUID, 'ERROR'::TEXT, 'PAYROLL_PERIOD_FINALIZED'::TEXT;
+    RETURN;
+  END IF;
+  
+  -- Check for duplicate deduction (idempotency) using the UNIQUE constraint on source_advance_id
   SELECT id INTO v_adjustment_id
   FROM public.payroll_adjustments
   WHERE company_id = p_company_id
     AND period_id = p_payroll_period_id
     AND employee_id = v_advance.employee_id
-    AND source_advance_id = p_advance_id;
+    AND source_advance_id = p_advance_id
+  FOR UPDATE;
   
   IF v_adjustment_id IS NOT NULL THEN
     -- Deduction already recorded; return idempotent response
@@ -173,6 +187,8 @@ BEGIN
   
   -- Create payroll_adjustments entry (deduction-type)
   -- Use quantity=1, unit_rate=p_amount to represent the deduction amount
+  -- The UNIQUE constraint on (company_id, period_id, employee_id, source_advance_id) 
+  -- prevents duplicate deductions across concurrent requests
   INSERT INTO public.payroll_adjustments (
     company_id, employee_id, period_id, kind, category, quantity, unit_rate,
     reason, source_advance_id, created_by, created_at
@@ -278,16 +294,30 @@ BEGIN
     RETURN;
   END IF;
   
-  -- Use provided source key or generate idempotent key
-  v_source_key := COALESCE(p_source_key, MD5(p_loan_id::TEXT || p_payroll_period_id::TEXT || v_admin_id::TEXT)::TEXT);
+  -- Use provided source key or generate idempotent key (without admin_id to prevent duplicates)
+  v_source_key := COALESCE(p_source_key, MD5(p_loan_id::TEXT || p_payroll_period_id::TEXT)::TEXT);
   
-  -- Check for duplicate deduction (idempotency)
+  -- Lock the period row for atomic check-and-insert
+  -- This prevents race condition where period could finalize between check and insert
+  SELECT * INTO v_period
+  FROM public.payroll_periods
+  WHERE company_id = p_company_id AND id = p_payroll_period_id
+  FOR UPDATE;
+  
+  -- Recheck finalization status after lock (may have changed)
+  IF v_period.status = 'finalized' THEN
+    RETURN QUERY SELECT NULL::UUID, NULL::UUID, 'ERROR'::TEXT, 'PAYROLL_PERIOD_FINALIZED'::TEXT;
+    RETURN;
+  END IF;
+  
+  -- Check for duplicate deduction (idempotency) using the UNIQUE constraint on source_loan_id
   SELECT id INTO v_adjustment_id
   FROM public.payroll_adjustments
   WHERE company_id = p_company_id
     AND period_id = p_payroll_period_id
     AND employee_id = v_loan.employee_id
-    AND source_loan_id = p_loan_id;
+    AND source_loan_id = p_loan_id
+  FOR UPDATE;
   
   IF v_adjustment_id IS NOT NULL THEN
     -- Deduction already recorded; return idempotent response
@@ -303,6 +333,8 @@ BEGIN
   
   -- Create payroll_adjustments entry (deduction-type)
   -- Use quantity=1, unit_rate=p_amount to represent the deduction amount
+  -- The UNIQUE constraint on (company_id, period_id, employee_id, source_loan_id) 
+  -- prevents duplicate deductions across concurrent requests
   INSERT INTO public.payroll_adjustments (
     company_id, employee_id, period_id, kind, category, quantity, unit_rate,
     reason, source_loan_id, created_by, created_at
