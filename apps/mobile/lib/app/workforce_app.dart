@@ -38,6 +38,8 @@ import '../features/loans/presentation/loans_list_screen.dart';
 import '../features/expenses/presentation/screens/submit_expense_screen.dart';
 import '../features/expenses/presentation/screens/my_expenses_screen.dart';
 import '../features/expenses/presentation/screens/expense_review_screen.dart';
+import '../features/notifications/presentation/screens/screens.dart';
+import '../features/notifications/data/services/notification_service.dart';
 import 'settings_screen.dart';
 import 'route_guard.dart';
 import 'theme.dart';
@@ -391,6 +393,37 @@ class _WorkforceAppState extends State<WorkforceApp>
                 (m) => ExpenseReviewScreen(
                   key: ValueKey('review-expenses:${m.id}'),
                   companyId: m.companyId,
+                  membership: m,
+                ),
+              ),
+            ),
+            GoRoute(
+              path: '/notifications',
+              builder: (_, _) => scoped(
+                (m) => NotificationCenterScreen(
+                  key: ValueKey('notifications:${m.id}'),
+                  companyId: m.companyId,
+                  membership: m,
+                  service: NotificationService(Supabase.instance.client),
+                ),
+              ),
+            ),
+            GoRoute(
+              path: '/notifications/history',
+              builder: (_, _) => scoped(
+                (m) => NotificationHistoryScreen(
+                  key: ValueKey('notifications-history:${m.id}'),
+                  companyId: m.companyId,
+                  membership: m,
+                  service: NotificationService(Supabase.instance.client),
+                ),
+              ),
+            ),
+            GoRoute(
+              path: '/notifications/preferences',
+              builder: (_, _) => scoped(
+                (m) => NotificationPreferencesScreen(
+                  key: ValueKey('notifications-preferences:${m.id}'),
                   membership: m,
                 ),
               ),

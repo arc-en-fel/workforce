@@ -309,4 +309,260 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 
+-- ============================================================================
+-- INTERNAL NOTIFICATION TRIGGERS
+-- ============================================================================
+
+CREATE OR REPLACE FUNCTION public.create_notification_internal_v1(
+  p_company_id UUID,
+  p_recipient_id UUID,
+  p_type TEXT,
+  p_title TEXT,
+  p_message TEXT,
+  p_entity_type TEXT DEFAULT NULL,
+  p_entity_id UUID DEFAULT NULL,
+  p_action_url TEXT DEFAULT NULL
+)
+RETURNS UUID AS $$
+DECLARE
+  v_notification_id UUID;
+BEGIN
+  INSERT INTO public.notifications (
+    company_id,
+    recipient_id,
+    notification_type,
+    title,
+    message,
+    related_entity_type,
+    related_entity_id,
+    action_url
+  ) VALUES (
+    p_company_id,
+    p_recipient_id,
+    p_type,
+    p_title,
+    p_message,
+    p_entity_type,
+    p_entity_id,
+    p_action_url
+  ) RETURNING id INTO v_notification_id;
+
+  RETURN v_notification_id;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
+
+-- Trigger: Attendance notification on check-in/check-out
+CREATE OR REPLACE FUNCTION public.notify_attendance_recorded_v1()
+RETURNS TRIGGER AS $$
+DECLARE
+  v_title TEXT;
+  v_message TEXT;
+BEGIN
+  -- Create notification for the employee
+  v_title := 'Attendance Recorded';
+  v_message := CASE 
+    WHEN NEW.check_out_time IS NOT NULL THEN 'Your check-out has been recorded'
+    ELSE 'Your check-in has been recorded'
+  END;
+
+  PERFORM public.create_notification_internal_v1(
+    p_company_id := NEW.company_id,
+    p_recipient_id := NEW.employee_id,
+    p_type := 'ATTENDANCE_REMINDER',
+    p_title := v_title,
+    p_message := v_message,
+    p_entity_type := 'attendance',
+    p_entity_id := NEW.id,
+    p_action_url := '/attendance'
+  );
+
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
+
+-- Trigger: Leave request notifications
+CREATE OR REPLACE FUNCTION public.notify_leave_status_v1()
+RETURNS TRIGGER AS $$
+DECLARE
+  v_title TEXT;
+  v_message TEXT;
+  v_notification_type TEXT;
+BEGIN
+  IF NEW.status != OLD.status THEN
+    -- Notify employee of status change
+    v_notification_type := CASE NEW.status
+      WHEN 'APPROVED' THEN 'LEAVE_APPROVAL'
+      WHEN 'REJECTED' THEN 'LEAVE_REJECTION'
+      ELSE 'LEAVE_APPROVAL'
+    END;
+
+    v_title := 'Leave Request ' || UPPER(NEW.status);
+    v_message := 'Your ' || NEW.leave_type || ' leave request has been ' || LOWER(NEW.status);
+
+    PERFORM public.create_notification_internal_v1(
+      p_company_id := NEW.company_id,
+      p_recipient_id := NEW.employee_id,
+      p_type := v_notification_type,
+      p_title := v_title,
+      p_message := v_message,
+      p_entity_type := 'leave_request',
+      p_entity_id := NEW.id,
+      p_action_url := '/leave'
+    );
+  END IF;
+
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
+
+-- Trigger: Advance request notifications
+CREATE OR REPLACE FUNCTION public.notify_advance_status_v1()
+RETURNS TRIGGER AS $$
+DECLARE
+  v_title TEXT;
+  v_message TEXT;
+  v_notification_type TEXT;
+BEGIN
+  IF NEW.status != OLD.status THEN
+    v_notification_type := CASE NEW.status
+      WHEN 'APPROVED' THEN 'ADVANCE_APPROVED'
+      WHEN 'REJECTED' THEN 'ADVANCE_REJECTED'
+      WHEN 'DISBURSED' THEN 'ADVANCE_DISBURSED'
+      ELSE 'ADVANCE_APPROVED'
+    END;
+
+    v_title := 'Advance Request ' || UPPER(NEW.status);
+    v_message := 'Your advance request for ' || NEW.amount::TEXT || ' has been ' || LOWER(NEW.status);
+
+    PERFORM public.create_notification_internal_v1(
+      p_company_id := NEW.company_id,
+      p_recipient_id := NEW.employee_id,
+      p_type := v_notification_type,
+      p_title := v_title,
+      p_message := v_message,
+      p_entity_type := 'advance_request',
+      p_entity_id := NEW.id,
+      p_action_url := '/my-advances'
+    );
+  END IF;
+
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
+
+-- Trigger: Loan application notifications
+CREATE OR REPLACE FUNCTION public.notify_loan_status_v1()
+RETURNS TRIGGER AS $$
+DECLARE
+  v_title TEXT;
+  v_message TEXT;
+  v_notification_type TEXT;
+BEGIN
+  IF NEW.status != OLD.status THEN
+    v_notification_type := CASE NEW.status
+      WHEN 'APPROVED' THEN 'LOAN_APPROVED'
+      WHEN 'REJECTED' THEN 'LOAN_REJECTED'
+      ELSE 'LOAN_APPROVED'
+    END;
+
+    v_title := 'Loan Application ' || UPPER(NEW.status);
+    v_message := 'Your loan application for ' || NEW.amount::TEXT || ' has been ' || LOWER(NEW.status);
+
+    PERFORM public.create_notification_internal_v1(
+      p_company_id := NEW.company_id,
+      p_recipient_id := NEW.employee_id,
+      p_type := v_notification_type,
+      p_title := v_title,
+      p_message := v_message,
+      p_entity_type := 'loan_application',
+      p_entity_id := NEW.id,
+      p_action_url := '/my-loans'
+    );
+  END IF;
+
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
+
+-- Trigger: Expense claim notifications
+CREATE OR REPLACE FUNCTION public.notify_expense_status_v1()
+RETURNS TRIGGER AS $$
+DECLARE
+  v_title TEXT;
+  v_message TEXT;
+  v_notification_type TEXT;
+BEGIN
+  IF NEW.status != OLD.status THEN
+    v_notification_type := CASE NEW.status
+      WHEN 'APPROVED' THEN 'EXPENSE_APPROVED'
+      WHEN 'REJECTED' THEN 'EXPENSE_REJECTED'
+      ELSE 'EXPENSE_APPROVED'
+    END;
+
+    v_title := 'Expense Claim ' || UPPER(NEW.status);
+    v_message := 'Your expense claim for ' || NEW.total_amount::TEXT || ' has been ' || LOWER(NEW.status);
+
+    PERFORM public.create_notification_internal_v1(
+      p_company_id := NEW.company_id,
+      p_recipient_id := NEW.employee_id,
+      p_type := v_notification_type,
+      p_title := v_title,
+      p_message := v_message,
+      p_entity_type := 'expense_claim',
+      p_entity_id := NEW.id,
+      p_action_url := '/expenses'
+    );
+  END IF;
+
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
+
+-- Trigger: Payroll finalization notifications
+CREATE OR REPLACE FUNCTION public.notify_payroll_finalized_v1()
+RETURNS TRIGGER AS $$
+BEGIN
+  IF NEW.status = 'FINALIZED' AND OLD.status != 'FINALIZED' THEN
+    -- Send notification to payroll admin
+    PERFORM public.create_notification_internal_v1(
+      p_company_id := NEW.company_id,
+      p_recipient_id := NEW.admin_id,
+      p_type := 'PAYROLL_READY',
+      p_title := 'Payroll Finalized',
+      p_message := 'The payroll for period ' || NEW.period_id || ' has been finalized',
+      p_entity_type := 'payroll_period',
+      p_entity_id := NEW.id,
+      p_action_url := '/payroll'
+    );
+
+    -- Send notification to all employees in company
+    INSERT INTO public.notifications (
+      company_id,
+      recipient_id,
+      notification_type,
+      title,
+      message,
+      related_entity_type,
+      related_entity_id,
+      action_url
+    )
+    SELECT
+      NEW.company_id,
+      cm.id,
+      'PAYSLIP_GENERATED',
+      'Your Payslip is Ready',
+      'Your salary payslip for the month is now available',
+      'payroll_period',
+      NEW.id,
+      '/payroll'
+    FROM public.company_memberships cm
+    WHERE cm.company_id = NEW.company_id
+      AND cm.role = 'EMPLOYEE'
+      AND cm.is_active;
+  END IF;
+
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
+
 COMMIT;
