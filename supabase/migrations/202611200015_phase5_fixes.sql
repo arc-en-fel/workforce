@@ -62,298 +62,235 @@ CREATE POLICY loan_mgr_reviews_admin_select ON public.loan_manager_reviews
     )
   );
 
--- RPC: Record advance repayment deduction (atomic payroll linkage)
--- Creates advance_repayments + payroll_adjustments pair atomically
--- Idempotent via UNIQUE(advance_id, payroll_period_id)
+-- One atomic ledger/deduction pair per instrument and payroll period.
+-- Company locking follows the existing payroll commands, including finalization.
 CREATE OR REPLACE FUNCTION public.record_advance_repayment_in_payroll(
-  p_company_id UUID,
-  p_advance_id UUID,
-  p_payroll_period_id UUID,
-  p_amount NUMERIC(20, 4),
-  p_source_key TEXT DEFAULT NULL
-) RETURNS TABLE (
-  repayment_id UUID,
-  adjustment_id UUID,
-  status TEXT,
-  error_message TEXT
-) AS $$
+  p_company_id UUID, p_advance_id UUID, p_payroll_period_id UUID,
+  p_amount NUMERIC(20, 4), p_source_key TEXT DEFAULT NULL
+) RETURNS TABLE (repayment_id UUID, adjustment_id UUID, status TEXT, error_message TEXT)
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
 DECLARE
   v_admin_id UUID;
-  v_advance RECORD;
-  v_period RECORD;
-  v_outstanding NUMERIC(20, 4);
-  v_repayment_id UUID;
+  v_source public.advance_requests;
+  v_period public.payroll_periods;
+  v_existing public.advance_repayments;
   v_adjustment_id UUID;
+  v_repayment_id UUID;
+  v_outstanding NUMERIC;
   v_source_key TEXT;
-  v_idempotency_key TEXT;
+  v_timezone TEXT;
 BEGIN
-  -- Verify actor is admin AND is the authenticated user (security definer requires auth binding)
-  SELECT cm.id INTO v_admin_id
-  FROM public.company_memberships cm
-  WHERE cm.company_id = p_company_id
-    AND cm.user_id = auth.uid()
-    AND cm.status = 'active'
-    AND cm.role = 'admin'
-  LIMIT 1;
-  
+  -- Serialize with all established payroll/admin mutations before reading state.
+  SELECT timezone INTO v_timezone FROM public.companies
+    WHERE id = p_company_id FOR UPDATE;
+  SELECT cm.id INTO v_admin_id FROM public.company_memberships cm
+    WHERE cm.company_id = p_company_id AND cm.user_id = auth.uid()
+      AND cm.status = 'active' AND cm.role = 'admin';
   IF v_admin_id IS NULL THEN
     RETURN QUERY SELECT NULL::UUID, NULL::UUID, 'ERROR'::TEXT, 'ACTOR_NOT_AUTHORIZED_ADMIN'::TEXT;
     RETURN;
   END IF;
-  
-  -- Get advance
-  SELECT * INTO v_advance
-  FROM public.advance_requests
-  WHERE company_id = p_company_id AND id = p_advance_id;
-  
-  IF v_advance IS NULL THEN
+  IF p_amount IS NULL OR p_amount <= 0 OR p_amount >= 1000000000
+      OR p_amount::TEXT IN ('NaN', 'Infinity', '-Infinity')
+      OR p_amount <> round(p_amount, 4) THEN
+    RETURN QUERY SELECT NULL::UUID, NULL::UUID, 'ERROR'::TEXT, 'INVALID_REPAYMENT_AMOUNT'::TEXT;
+    RETURN;
+  END IF;
+  v_source_key := COALESCE(p_source_key, md5(p_advance_id::TEXT || p_payroll_period_id::TEXT));
+  IF length(btrim(v_source_key)) NOT BETWEEN 1 AND 160 THEN
+    RETURN QUERY SELECT NULL::UUID, NULL::UUID, 'ERROR'::TEXT, 'INVALID_SOURCE_KEY'::TEXT;
+    RETURN;
+  END IF;
+  SELECT * INTO v_source FROM public.advance_requests
+    WHERE company_id = p_company_id AND id = p_advance_id FOR UPDATE;
+  IF NOT FOUND THEN
     RETURN QUERY SELECT NULL::UUID, NULL::UUID, 'ERROR'::TEXT, 'ADVANCE_NOT_FOUND'::TEXT;
     RETURN;
   END IF;
-  
-  IF v_advance.status NOT IN ('DISBURSED') THEN
+  IF v_source.status <> 'DISBURSED' OR v_source.disbursed_at IS NULL THEN
     RETURN QUERY SELECT NULL::UUID, NULL::UUID, 'ERROR'::TEXT, 'ADVANCE_NOT_DISBURSED'::TEXT;
     RETURN;
   END IF;
-  
-  -- Get payroll period
-  SELECT * INTO v_period
-  FROM public.payroll_periods
-  WHERE company_id = p_company_id AND id = p_payroll_period_id;
-  
-  IF v_period IS NULL THEN
+  SELECT * INTO v_period FROM public.payroll_periods
+    WHERE company_id = p_company_id AND id = p_payroll_period_id FOR UPDATE;
+  IF NOT FOUND THEN
     RETURN QUERY SELECT NULL::UUID, NULL::UUID, 'ERROR'::TEXT, 'PAYROLL_PERIOD_NOT_FOUND'::TEXT;
     RETURN;
   END IF;
-  
-  -- Verify period is not finalized (critical safety check)
   IF v_period.status = 'finalized' THEN
     RETURN QUERY SELECT NULL::UUID, NULL::UUID, 'ERROR'::TEXT, 'PAYROLL_PERIOD_FINALIZED'::TEXT;
     RETURN;
   END IF;
-  
-  -- Validate repayment date: cannot predate disbursement and must be within payroll period
-  IF v_period.end_date < v_advance.disbursed_at::DATE THEN
+  IF v_period.end_date < (v_source.disbursed_at AT TIME ZONE v_timezone)::DATE THEN
     RETURN QUERY SELECT NULL::UUID, NULL::UUID, 'ERROR'::TEXT, 'REPAYMENT_DATE_BEFORE_DISBURSEMENT'::TEXT;
     RETURN;
   END IF;
-  
-  -- Calculate outstanding balance (sum of unpaid repayments)
+  IF NOT EXISTS (SELECT 1 FROM public.payroll_period_employees
+      WHERE company_id = p_company_id AND period_id = p_payroll_period_id AND employee_id = v_source.employee_id) THEN
+    RETURN QUERY SELECT NULL::UUID, NULL::UUID, 'ERROR'::TEXT, 'EMPLOYEE_NOT_IN_PAYROLL_PERIOD'::TEXT;
+    RETURN;
+  END IF;
+  -- Check retries before the balance: a fully repaid installment is still retryable.
+  SELECT * INTO v_existing FROM public.advance_repayments
+    WHERE company_id = p_company_id AND advance_id = p_advance_id
+      AND (payroll_period_id = p_payroll_period_id OR source_key = v_source_key)
+    ORDER BY created_at, id LIMIT 1;
+  IF FOUND THEN
+    IF v_existing.payroll_period_id IS DISTINCT FROM p_payroll_period_id
+        OR v_existing.amount IS DISTINCT FROM p_amount
+        OR v_existing.source_key IS DISTINCT FROM v_source_key THEN
+      RETURN QUERY SELECT NULL::UUID, NULL::UUID, 'ERROR'::TEXT, 'IDEMPOTENCY_CONFLICT'::TEXT;
+    ELSE
+      RETURN QUERY SELECT v_existing.id, v_existing.payroll_adjustment_id, 'IDEMPOTENT'::TEXT, NULL::TEXT;
+    END IF;
+    RETURN;
+  END IF;
   SELECT public.calculate_advance_outstanding_balance(p_company_id, p_advance_id) INTO v_outstanding;
-  v_outstanding := COALESCE(v_outstanding, 0);
-  
-  IF v_outstanding < p_amount THEN
-    RETURN QUERY SELECT NULL::UUID, NULL::UUID, 'ERROR'::TEXT, FORMAT('INSUFFICIENT_OUTSTANDING_BALANCE:%s<%s', v_outstanding, p_amount)::TEXT;
+  IF COALESCE(v_outstanding, 0) < p_amount THEN
+    RETURN QUERY SELECT NULL::UUID, NULL::UUID, 'ERROR'::TEXT,
+      format('INSUFFICIENT_OUTSTANDING_BALANCE:%s<%s', COALESCE(v_outstanding, 0), p_amount)::TEXT;
     RETURN;
   END IF;
-  
-  -- Use provided source key or generate idempotent key (without admin_id to prevent duplicates)
-  v_source_key := COALESCE(p_source_key, MD5(p_advance_id::TEXT || p_payroll_period_id::TEXT)::TEXT);
-  v_idempotency_key := v_source_key;
-  
-  -- Lock the period row for atomic check-and-insert
-  -- This prevents race condition where period could finalize between check and insert
-  SELECT * INTO v_period
-  FROM public.payroll_periods
-  WHERE company_id = p_company_id AND id = p_payroll_period_id
-  FOR UPDATE;
-  
-  -- Recheck finalization status after lock (may have changed)
-  IF v_period.status = 'finalized' THEN
-    RETURN QUERY SELECT NULL::UUID, NULL::UUID, 'ERROR'::TEXT, 'PAYROLL_PERIOD_FINALIZED'::TEXT;
-    RETURN;
-  END IF;
-  
-  -- Check for duplicate deduction (idempotency) using the UNIQUE constraint on source_advance_id
-  SELECT id INTO v_adjustment_id
-  FROM public.payroll_adjustments
-  WHERE company_id = p_company_id
-    AND period_id = p_payroll_period_id
-    AND employee_id = v_advance.employee_id
-    AND source_advance_id = p_advance_id
-  FOR UPDATE;
-  
-  IF v_adjustment_id IS NOT NULL THEN
-    -- Deduction already recorded; return idempotent response
-    SELECT id INTO v_repayment_id
-    FROM public.advance_repayments
-    WHERE company_id = p_company_id
-      AND advance_id = p_advance_id
-      AND payroll_adjustment_id = v_adjustment_id;
-    
-    RETURN QUERY SELECT v_repayment_id, v_adjustment_id, 'IDEMPOTENT'::TEXT, NULL::TEXT;
-    RETURN;
-  END IF;
-  
-  -- Create payroll_adjustments entry (deduction-type)
-  -- Use quantity=1, unit_rate=p_amount to represent the deduction amount
-  -- The UNIQUE constraint on (company_id, period_id, employee_id, source_advance_id) 
-  -- prevents duplicate deductions across concurrent requests
   INSERT INTO public.payroll_adjustments (
     company_id, employee_id, period_id, kind, category, quantity, unit_rate,
-    reason, source_advance_id, created_by, created_at
+    reason, source_advance_id, created_by
   ) VALUES (
-    p_company_id, v_advance.employee_id, p_payroll_period_id, 'deduction', 'advance_recovery', 1, p_amount,
-    FORMAT('Advance repayment for %s', p_advance_id), p_advance_id, v_admin_id, NOW()
+    p_company_id, v_source.employee_id, p_payroll_period_id, 'deduction', 'advance_recovery', 1, p_amount,
+    format('Advance repayment for %s', p_advance_id), p_advance_id, v_admin_id
   ) RETURNING id INTO v_adjustment_id;
-  
-  -- Create advance_repayments ledger entry (links to payroll)
   INSERT INTO public.advance_repayments (
     company_id, employee_id, advance_id, kind, amount, repayment_date,
     payroll_adjustment_id, payroll_period_id, source_key, reason, actor_id
   ) VALUES (
-    p_company_id, v_advance.employee_id, p_advance_id, 'installment', p_amount, v_period.end_date,
-    v_adjustment_id, p_payroll_period_id, v_idempotency_key, 'Payroll deduction', v_admin_id
+    p_company_id, v_source.employee_id, p_advance_id, 'installment', p_amount, v_period.end_date,
+    v_adjustment_id, p_payroll_period_id, v_source_key, 'Payroll deduction', v_admin_id
   ) RETURNING id INTO v_repayment_id;
-  
+  -- Calculated/reviewed payroll must be recalculated after its inputs change.
+  UPDATE public.payroll_periods SET status = 'draft', row_version = row_version + 1, reviewed_by = NULL
+    WHERE id = p_payroll_period_id;
   RETURN QUERY SELECT v_repayment_id, v_adjustment_id, 'CREATED'::TEXT, NULL::TEXT;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = '';
+$$;
 
--- RPC: Record loan repayment deduction (atomic payroll linkage)
--- Creates loan_repayments + payroll_adjustments pair atomically
--- Idempotent via UNIQUE(loan_id, payroll_period_id)
+-- One atomic ledger/deduction pair per instrument and payroll period.
+-- Company locking follows the existing payroll commands, including finalization.
 CREATE OR REPLACE FUNCTION public.record_loan_repayment_in_payroll(
-  p_company_id UUID,
-  p_loan_id UUID,
-  p_payroll_period_id UUID,
-  p_amount NUMERIC(20, 4),
-  p_source_key TEXT DEFAULT NULL
-) RETURNS TABLE (
-  repayment_id UUID,
-  adjustment_id UUID,
-  status TEXT,
-  error_message TEXT
-) AS $$
+  p_company_id UUID, p_loan_id UUID, p_payroll_period_id UUID,
+  p_amount NUMERIC(20, 4), p_source_key TEXT DEFAULT NULL
+) RETURNS TABLE (repayment_id UUID, adjustment_id UUID, status TEXT, error_message TEXT)
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
 DECLARE
   v_admin_id UUID;
-  v_loan RECORD;
-  v_period RECORD;
-  v_outstanding NUMERIC(20, 4);
+  v_source public.loan_applications;
+  v_period public.payroll_periods;
+  v_existing public.loan_repayments;
   v_adjustment_id UUID;
   v_repayment_id UUID;
+  v_outstanding NUMERIC;
   v_source_key TEXT;
+  v_timezone TEXT;
 BEGIN
-  -- Verify actor is admin AND is the authenticated user (security definer requires auth binding)
-  SELECT cm.id INTO v_admin_id
-  FROM public.company_memberships cm
-  WHERE cm.company_id = p_company_id
-    AND cm.user_id = auth.uid()
-    AND cm.status = 'active'
-    AND cm.role = 'admin'
-  LIMIT 1;
-  
+  -- Serialize with all established payroll/admin mutations before reading state.
+  SELECT timezone INTO v_timezone FROM public.companies
+    WHERE id = p_company_id FOR UPDATE;
+  SELECT cm.id INTO v_admin_id FROM public.company_memberships cm
+    WHERE cm.company_id = p_company_id AND cm.user_id = auth.uid()
+      AND cm.status = 'active' AND cm.role = 'admin';
   IF v_admin_id IS NULL THEN
     RETURN QUERY SELECT NULL::UUID, NULL::UUID, 'ERROR'::TEXT, 'ACTOR_NOT_AUTHORIZED_ADMIN'::TEXT;
     RETURN;
   END IF;
-  
-  -- Get loan
-  SELECT * INTO v_loan
-  FROM public.loan_applications
-  WHERE company_id = p_company_id AND id = p_loan_id;
-  
-  IF v_loan IS NULL THEN
+  IF p_amount IS NULL OR p_amount <= 0 OR p_amount >= 1000000000
+      OR p_amount::TEXT IN ('NaN', 'Infinity', '-Infinity')
+      OR p_amount <> round(p_amount, 4) THEN
+    RETURN QUERY SELECT NULL::UUID, NULL::UUID, 'ERROR'::TEXT, 'INVALID_REPAYMENT_AMOUNT'::TEXT;
+    RETURN;
+  END IF;
+  v_source_key := COALESCE(p_source_key, md5(p_loan_id::TEXT || p_payroll_period_id::TEXT));
+  IF length(btrim(v_source_key)) NOT BETWEEN 1 AND 160 THEN
+    RETURN QUERY SELECT NULL::UUID, NULL::UUID, 'ERROR'::TEXT, 'INVALID_SOURCE_KEY'::TEXT;
+    RETURN;
+  END IF;
+  SELECT * INTO v_source FROM public.loan_applications
+    WHERE company_id = p_company_id AND id = p_loan_id FOR UPDATE;
+  IF NOT FOUND THEN
     RETURN QUERY SELECT NULL::UUID, NULL::UUID, 'ERROR'::TEXT, 'LOAN_NOT_FOUND'::TEXT;
     RETURN;
   END IF;
-  
-  IF v_loan.status NOT IN ('ACTIVE') THEN
+  IF v_source.status <> 'ACTIVE' OR v_source.disbursed_at IS NULL THEN
     RETURN QUERY SELECT NULL::UUID, NULL::UUID, 'ERROR'::TEXT, 'LOAN_NOT_ACTIVE'::TEXT;
     RETURN;
   END IF;
-  
-  -- Get payroll period
-  SELECT * INTO v_period
-  FROM public.payroll_periods
-  WHERE company_id = p_company_id AND id = p_payroll_period_id;
-  
-  IF v_period IS NULL THEN
+  SELECT * INTO v_period FROM public.payroll_periods
+    WHERE company_id = p_company_id AND id = p_payroll_period_id FOR UPDATE;
+  IF NOT FOUND THEN
     RETURN QUERY SELECT NULL::UUID, NULL::UUID, 'ERROR'::TEXT, 'PAYROLL_PERIOD_NOT_FOUND'::TEXT;
     RETURN;
   END IF;
-  
-  -- Verify period is not finalized (critical safety check)
   IF v_period.status = 'finalized' THEN
     RETURN QUERY SELECT NULL::UUID, NULL::UUID, 'ERROR'::TEXT, 'PAYROLL_PERIOD_FINALIZED'::TEXT;
     RETURN;
   END IF;
-  
-  -- Validate repayment date: cannot predate disbursement and must be within payroll period
-  IF v_period.end_date < v_loan.disbursed_at::DATE THEN
+  IF v_period.end_date < (v_source.disbursed_at AT TIME ZONE v_timezone)::DATE THEN
     RETURN QUERY SELECT NULL::UUID, NULL::UUID, 'ERROR'::TEXT, 'REPAYMENT_DATE_BEFORE_DISBURSEMENT'::TEXT;
     RETURN;
   END IF;
-  
-  -- Calculate outstanding balance
+  IF NOT EXISTS (SELECT 1 FROM public.payroll_period_employees
+      WHERE company_id = p_company_id AND period_id = p_payroll_period_id AND employee_id = v_source.employee_id) THEN
+    RETURN QUERY SELECT NULL::UUID, NULL::UUID, 'ERROR'::TEXT, 'EMPLOYEE_NOT_IN_PAYROLL_PERIOD'::TEXT;
+    RETURN;
+  END IF;
+  -- Check retries before the balance: a fully repaid installment is still retryable.
+  SELECT * INTO v_existing FROM public.loan_repayments
+    WHERE company_id = p_company_id AND loan_id = p_loan_id
+      AND (payroll_period_id = p_payroll_period_id OR source_key = v_source_key)
+    ORDER BY created_at, id LIMIT 1;
+  IF FOUND THEN
+    IF v_existing.payroll_period_id IS DISTINCT FROM p_payroll_period_id
+        OR v_existing.amount IS DISTINCT FROM p_amount
+        OR v_existing.source_key IS DISTINCT FROM v_source_key THEN
+      RETURN QUERY SELECT NULL::UUID, NULL::UUID, 'ERROR'::TEXT, 'IDEMPOTENCY_CONFLICT'::TEXT;
+    ELSE
+      RETURN QUERY SELECT v_existing.id, v_existing.payroll_adjustment_id, 'IDEMPOTENT'::TEXT, NULL::TEXT;
+    END IF;
+    RETURN;
+  END IF;
   SELECT public.calculate_loan_outstanding_balance(p_company_id, p_loan_id) INTO v_outstanding;
-  v_outstanding := COALESCE(v_outstanding, 0);
-  
-  IF v_outstanding < p_amount THEN
-    RETURN QUERY SELECT NULL::UUID, NULL::UUID, 'ERROR'::TEXT, FORMAT('INSUFFICIENT_OUTSTANDING_BALANCE:%s<%s', v_outstanding, p_amount)::TEXT;
+  IF COALESCE(v_outstanding, 0) < p_amount THEN
+    RETURN QUERY SELECT NULL::UUID, NULL::UUID, 'ERROR'::TEXT,
+      format('INSUFFICIENT_OUTSTANDING_BALANCE:%s<%s', COALESCE(v_outstanding, 0), p_amount)::TEXT;
     RETURN;
   END IF;
-  
-  -- Use provided source key or generate idempotent key (without admin_id to prevent duplicates)
-  v_source_key := COALESCE(p_source_key, MD5(p_loan_id::TEXT || p_payroll_period_id::TEXT)::TEXT);
-  
-  -- Lock the period row for atomic check-and-insert
-  -- This prevents race condition where period could finalize between check and insert
-  SELECT * INTO v_period
-  FROM public.payroll_periods
-  WHERE company_id = p_company_id AND id = p_payroll_period_id
-  FOR UPDATE;
-  
-  -- Recheck finalization status after lock (may have changed)
-  IF v_period.status = 'finalized' THEN
-    RETURN QUERY SELECT NULL::UUID, NULL::UUID, 'ERROR'::TEXT, 'PAYROLL_PERIOD_FINALIZED'::TEXT;
-    RETURN;
-  END IF;
-  
-  -- Check for duplicate deduction (idempotency) using the UNIQUE constraint on source_loan_id
-  SELECT id INTO v_adjustment_id
-  FROM public.payroll_adjustments
-  WHERE company_id = p_company_id
-    AND period_id = p_payroll_period_id
-    AND employee_id = v_loan.employee_id
-    AND source_loan_id = p_loan_id
-  FOR UPDATE;
-  
-  IF v_adjustment_id IS NOT NULL THEN
-    -- Deduction already recorded; return idempotent response
-    SELECT id INTO v_repayment_id
-    FROM public.loan_repayments
-    WHERE company_id = p_company_id
-      AND loan_id = p_loan_id
-      AND payroll_adjustment_id = v_adjustment_id;
-    
-    RETURN QUERY SELECT v_repayment_id, v_adjustment_id, 'IDEMPOTENT'::TEXT, NULL::TEXT;
-    RETURN;
-  END IF;
-  
-  -- Create payroll_adjustments entry (deduction-type)
-  -- Use quantity=1, unit_rate=p_amount to represent the deduction amount
-  -- The UNIQUE constraint on (company_id, period_id, employee_id, source_loan_id) 
-  -- prevents duplicate deductions across concurrent requests
   INSERT INTO public.payroll_adjustments (
     company_id, employee_id, period_id, kind, category, quantity, unit_rate,
-    reason, source_loan_id, created_by, created_at
+    reason, source_loan_id, created_by
   ) VALUES (
-    p_company_id, v_loan.employee_id, p_payroll_period_id, 'deduction', 'loan_repayment', 1, p_amount,
-    FORMAT('Loan repayment for %s', p_loan_id), p_loan_id, v_admin_id, NOW()
+    p_company_id, v_source.employee_id, p_payroll_period_id, 'deduction', 'loan_repayment', 1, p_amount,
+    format('Loan repayment for %s', p_loan_id), p_loan_id, v_admin_id
   ) RETURNING id INTO v_adjustment_id;
-  
-  -- Create loan_repayments ledger entry (links to payroll)
   INSERT INTO public.loan_repayments (
     company_id, employee_id, loan_id, kind, amount, repayment_date,
     payroll_adjustment_id, payroll_period_id, source_key, reason, actor_id
   ) VALUES (
-    p_company_id, v_loan.employee_id, p_loan_id, 'installment', p_amount, v_period.end_date,
+    p_company_id, v_source.employee_id, p_loan_id, 'installment', p_amount, v_period.end_date,
     v_adjustment_id, p_payroll_period_id, v_source_key, 'Payroll deduction', v_admin_id
   ) RETURNING id INTO v_repayment_id;
-  
+  -- Calculated/reviewed payroll must be recalculated after its inputs change.
+  UPDATE public.payroll_periods SET status = 'draft', row_version = row_version + 1, reviewed_by = NULL
+    WHERE id = p_payroll_period_id;
   RETURN QUERY SELECT v_repayment_id, v_adjustment_id, 'CREATED'::TEXT, NULL::TEXT;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = '';
+$$;
+-- Phase 1 revokes default function execution. Explicitly expose these commands
+-- to signed-in users; each function still checks the active company admin.
+REVOKE ALL ON FUNCTION public.record_advance_repayment_in_payroll(UUID, UUID, UUID, NUMERIC, TEXT),
+  public.record_loan_repayment_in_payroll(UUID, UUID, UUID, NUMERIC, TEXT) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.record_advance_repayment_in_payroll(UUID, UUID, UUID, NUMERIC, TEXT),
+  public.record_loan_repayment_in_payroll(UUID, UUID, UUID, NUMERIC, TEXT) TO authenticated;
+
+-- Financial writes must go through the validated commands even on hosted
+-- projects whose platform defaults grant table privileges to authenticated.
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON public.advance_repayments, public.loan_repayments
+  FROM PUBLIC, anon, authenticated;
 
 COMMIT;
