@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import '../../data/models/expense_model.dart';
 import '../../data/services/expense_service.dart';
 import '../../../workspace/domain/models.dart';
+import 'submit_expense_screen.dart';
 
 class MyExpensesScreen extends StatefulWidget {
   final String companyId;
@@ -246,9 +247,6 @@ class _MyExpensesScreenState extends State<MyExpensesScreen> {
     );
   }
 }
-
-// Import the submit screen
-import 'submit_expense_screen.dart';
 
 class ExpenseDetailScreen extends StatefulWidget {
   final String companyId;
