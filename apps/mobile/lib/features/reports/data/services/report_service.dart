@@ -1,16 +1,13 @@
 /// Report Service - Handles report generation and data fetching
-library report_service;
-
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:csv/csv.dart';
-import 'dart:convert';
 import 'package:intl/intl.dart';
 import '../models/report_models.dart';
 
 class ReportService {
   final SupabaseClient _supabase;
 
-  ReportService({required SupabaseClient supabase}) : _supabase = supabase;
+  ReportService() : _supabase = Supabase.instance.client;
 
   // ========================================================================
   // ATTENDANCE REPORT

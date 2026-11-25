@@ -16,6 +16,7 @@ dependencies:
   uuid: ^4.5.2
   geolocator: 14.1.2
   file_picker: 13.4.0
+  csv: ^6.0.0
 
 dev_dependencies:
   flutter_test:

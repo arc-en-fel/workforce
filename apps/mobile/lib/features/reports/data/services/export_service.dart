@@ -1,6 +1,4 @@
 /// Export Service - Handles CSV, XLSX, and PDF export generation
-library export_service;
-
 import 'package:csv/csv.dart';
 import 'package:intl/intl.dart';
 import 'dart:convert';

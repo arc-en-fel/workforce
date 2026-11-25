@@ -1,6 +1,4 @@
 /// Phase 8: Reports and Dashboards UI
-library reports_screen;
-
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../data/models/report_models.dart';
@@ -30,7 +28,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   @override
   void initState() {
     super.initState();
-    _reportService = ReportService(supabase: null); // Will be injected via context
+    _reportService = ReportService();
   }
 
   @override

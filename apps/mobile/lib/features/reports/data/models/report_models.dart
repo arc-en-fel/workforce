@@ -1,6 +1,4 @@
 /// Report Models for Phase 8
-library report_models;
-
 import 'package:intl/intl.dart';
 
 // ============================================================================

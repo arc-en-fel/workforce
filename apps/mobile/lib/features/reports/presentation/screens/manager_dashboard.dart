@@ -1,6 +1,4 @@
 /// Manager Dashboard - Team-focused view of key metrics
-library manager_dashboard;
-
 import 'package:flutter/material.dart';
 import '../../data/models/report_models.dart';
 import '../../data/services/report_service.dart';
@@ -30,7 +28,7 @@ class _ManagerDashboardScreenState extends State<ManagerDashboardScreen> {
   @override
   void initState() {
     super.initState();
-    _reportService = ReportService(supabase: null);
+    _reportService = ReportService();
     _loadDashboardData();
   }
 
