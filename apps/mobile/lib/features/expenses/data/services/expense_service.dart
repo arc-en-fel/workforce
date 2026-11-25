@@ -2,9 +2,12 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/expense_model.dart';
 
 class ExpenseService {
-  final SupabaseClient _supabase;
+  final SupabaseClient? _supabaseOverride;
 
-  ExpenseService(this._supabase);
+  ExpenseService(this._supabaseOverride);
+
+  SupabaseClient get _supabase =>
+      _supabaseOverride ?? Supabase.instance.client;
 
   /// Create a new expense claim for the authenticated user
   Future<ExpenseClaim> createExpenseClaim({

@@ -35,6 +35,9 @@ import '../features/advances/presentation/advances_list_screen.dart';
 import '../features/loans/presentation/apply_loan_screen.dart';
 import '../features/loans/presentation/my_loans_screen.dart';
 import '../features/loans/presentation/loans_list_screen.dart';
+import '../features/expenses/presentation/screens/submit_expense_screen.dart';
+import '../features/expenses/presentation/screens/my_expenses_screen.dart';
+import '../features/expenses/presentation/screens/expense_review_screen.dart';
 import 'settings_screen.dart';
 import 'route_guard.dart';
 import 'theme.dart';
@@ -357,6 +360,37 @@ class _WorkforceAppState extends State<WorkforceApp>
               builder: (_, _) => scoped(
                 (m) => ProfileScreen(
                   repository: session.repository,
+                  membership: m,
+                ),
+              ),
+            ),
+            GoRoute(
+              path: '/expenses',
+              builder: (_, _) => scoped(
+                (m) => MyExpensesScreen(
+                  key: ValueKey('expenses:${m.id}'),
+                  companyId: m.companyId,
+                  employeeId: m.id,
+                  membership: m,
+                ),
+              ),
+            ),
+            GoRoute(
+              path: '/expenses/submit',
+              builder: (_, _) => scoped(
+                (m) => SubmitExpenseScreen(
+                  key: ValueKey('submit-expense:${m.id}'),
+                  companyId: m.companyId,
+                  employeeId: m.id,
+                ),
+              ),
+            ),
+            GoRoute(
+              path: '/expenses/review',
+              builder: (_, _) => scoped(
+                (m) => ExpenseReviewScreen(
+                  key: ValueKey('review-expenses:${m.id}'),
+                  companyId: m.companyId,
                   membership: m,
                 ),
               ),
