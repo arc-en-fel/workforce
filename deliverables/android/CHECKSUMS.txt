@@ -1,0 +1,126 @@
+WORKFORCE ANDROID DELIVERY PACKAGE
+Checksums for Integrity Verification
+Generated: 2026-11-25 19:35 UTC
+
+================================================================================
+DEBUG APK
+================================================================================
+
+Filename: workforce-universal-debug.apk
+Size: 171,301,546 bytes (171.3 MB)
+SHA-256: 96710ED9131477EDB9B19D373AB9BD437ABCA10711F492B5CA088772A24A0E34
+
+Verification Command (PowerShell):
+  $file = "workforce-universal-debug.apk"
+  $expected = "96710ED9131477EDB9B19D373AB9BD437ABCA10711F492B5CA088772A24A0E34"
+  $actual = (Get-FileHash $file -Algorithm SHA256).Hash
+  if ($actual -eq $expected) { 
+    Write-Host "✓ Checksum verified" 
+  } else { 
+    Write-Host "✗ Checksum mismatch!" 
+  }
+
+Verification Command (Linux/Mac):
+  sha256sum --check <<EOF
+96710ED9131477EDB9B19D373AB9BD437ABCA10711F492B5CA088772A24A0E34  workforce-universal-debug.apk
+EOF
+
+================================================================================
+RELEASE APK (UNSIGNED)
+================================================================================
+
+Filename: workforce-universal-release-unsigned.apk
+Size: 57,832,851 bytes (57.8 MB)
+SHA-256: C8F0E21626AA89326EDA912AEA29DF6F6AD39345B825DBC40D373327520680AB
+
+Verification Command (PowerShell):
+  $file = "workforce-universal-release-unsigned.apk"
+  $expected = "C8F0E21626AA89326EDA912AEA29DF6F6AD39345B825DBC40D373327520680AB"
+  $actual = (Get-FileHash $file -Algorithm SHA256).Hash
+  if ($actual -eq $expected) { 
+    Write-Host "✓ Checksum verified" 
+  } else { 
+    Write-Host "✗ Checksum mismatch!" 
+  }
+
+Verification Command (Linux/Mac):
+  sha256sum --check <<EOF
+C8F0E21626AA89326EDA912AEA29DF6F6AD39345B825DBC40D373327520680AB  workforce-universal-release-unsigned.apk
+EOF
+
+================================================================================
+AUTOMATED VERIFICATION SCRIPT
+================================================================================
+
+PowerShell Script (verify-checksums.ps1):
+
+  $checksums = @{
+      "workforce-universal-debug.apk" = "96710ED9131477EDB9B19D373AB9BD437ABCA10711F492B5CA088772A24A0E34"
+      "workforce-universal-release-unsigned.apk" = "C8F0E21626AA89326EDA912AEA29DF6F6AD39345B825DBC40D373327520680AB"
+  }
+  
+  $dir = Get-Item -Path $PSScriptRoot
+  $allValid = $true
+  
+  foreach ($file in $checksums.Keys) {
+      $path = Join-Path $dir $file
+      if (-not (Test-Path $path)) {
+          Write-Host "✗ $file not found" -ForegroundColor Red
+          $allValid = $false
+          continue
+      }
+      
+      $actual = (Get-FileHash $path -Algorithm SHA256).Hash
+      $expected = $checksums[$file]
+      
+      if ($actual -eq $expected) {
+          Write-Host "✓ $file verified" -ForegroundColor Green
+      } else {
+          Write-Host "✗ $file CHECKSUM MISMATCH!" -ForegroundColor Red
+          Write-Host "  Expected: $expected"
+          Write-Host "  Actual:   $actual"
+          $allValid = $false
+      }
+  }
+  
+  if ($allValid) {
+      Write-Host "`n✓ All checksums verified" -ForegroundColor Green
+  } else {
+      Write-Host "`n✗ Some files failed verification" -ForegroundColor Red
+      exit 1
+  }
+
+================================================================================
+INSTALLATION VERIFICATION (After Signing Release APK)
+================================================================================
+
+After signing the release APK, generate a new checksum:
+
+  $file = "workforce-release-signed-aligned.apk"
+  $checksum = (Get-FileHash $file -Algorithm SHA256).Hash
+  Write-Host "New SHA-256: $checksum"
+
+Then provide this checksum to the client for verification.
+
+================================================================================
+CHECKSUM HISTORY
+================================================================================
+
+Build Date: 2026-11-25
+Previous Agent Work: Recovered and verified
+Current Build: Universal architecture (arm64-v8a, armeabi-v7a, x86_64)
+Test Device: iQOO Z10 Lite 5G
+Test Result: ✓ PASSED
+
+================================================================================
+CHECKSUM VALIDATION BEST PRACTICES
+================================================================================
+
+1. Always verify checksums after downloading
+2. Use the official checksum file (this file)
+3. Never modify checksums after generation
+4. Store checksums in a secure location
+5. Provide checksums separately from APK files
+6. Use SHA-256 (SHA1 or MD5 are deprecated for security)
+
+================================================================================
