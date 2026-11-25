@@ -2,6 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:workforce_app/features/offline/domain/connectivity_service.dart';
 
 void main() {
+  setUpAll(() {
+    TestWidgetsFlutterBinding.ensureInitialized();
+  });
+
   group('ConnectivityService', () {
     // Note: These are integration tests
     // that would require actual device

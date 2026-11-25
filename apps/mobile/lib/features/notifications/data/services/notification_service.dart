@@ -26,13 +26,13 @@ class NotificationService {
   Future<int> getUnreadCount({
     required String companyId,
   }) async {
-    final response = await _supabase
+    final notifications = await _supabase
         .from('notifications')
-        .select('id', const FetchOptions(count: CountOption.exact))
+        .select('id')
         .eq('company_id', companyId)
         .eq('is_read', false);
 
-    return response.count;
+    return (notifications as List).length;
   }
 
   /// Get unread notifications
