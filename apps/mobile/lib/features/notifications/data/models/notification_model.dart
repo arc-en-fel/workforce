@@ -1,5 +1,3 @@
-import 'package:json_annotation/json_annotation.dart';
-
 // Note: JSON serialization is handled manually in this implementation
 // to avoid adding new dependencies to the project
 

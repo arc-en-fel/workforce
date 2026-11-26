@@ -1,7 +1,5 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
-import '../../../core/errors/app_error.dart';
-import '../../attendance/domain/attendance_models.dart' as attendance;
 import '../../attendance/domain/attendance_repository.dart';
 import 'connectivity_service.dart';
 import 'offline_models.dart';
@@ -21,7 +19,6 @@ class SyncEngine extends ChangeNotifier {
   Timer? _retryTimer;
   Timer? _monitoringTimer;
   String? _companyId;
-  String? _employeeId;
 
   // Retry backoff: 5s, 15s, 45s, then 5min intervals
   static const List<Duration> retryBackoff = [
@@ -47,7 +44,6 @@ class SyncEngine extends ChangeNotifier {
     required String employeeId,
   }) async {
     _companyId = companyId;
-    _employeeId = employeeId;
 
     await offlineRepository.initialize();
     await connectivityService.startMonitoring();
@@ -264,8 +260,7 @@ class SyncEngine extends ChangeNotifier {
     }
 
     try {
-      final result =
-          await attendanceRepository.punch({
+      await attendanceRepository.punch({
         'p_company_id': _companyId,
         'p_kind': 'check_out',
         'p_check_in_id': checkOut.checkInId,

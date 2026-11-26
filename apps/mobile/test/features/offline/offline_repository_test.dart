@@ -4,10 +4,10 @@ import 'package:workforce_app/features/offline/domain/offline_models.dart';
 
 void main() {
   group('HiveOfflineRepository', () {
-    late HiveOfflineRepository repository;
+    late HiveOfflineRepository _repository;
 
     setUp(() async {
-      repository = HiveOfflineRepository();
+      _repository = HiveOfflineRepository();
       // Skip initialization in unit tests
     });
 

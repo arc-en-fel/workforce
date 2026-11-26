@@ -67,7 +67,7 @@ class _SubmitExpenseScreenState extends State<SubmitExpenseScreen> {
         categories: _categories,
         onAdd: (description, categoryId, amount, expenseDate) async {
           try {
-            final item = await _expenseService.addExpenseItem(
+            await _expenseService.addExpenseItem(
               claimId: _currentClaim!.id,
               categoryId: categoryId,
               description: description,

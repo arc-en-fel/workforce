@@ -1,7 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:workforce_app/features/expenses/data/models/expense_model.dart';
-import 'package:workforce_app/features/expenses/data/services/expense_service.dart';
 
 void main() {
   // Mock Supabase responses
