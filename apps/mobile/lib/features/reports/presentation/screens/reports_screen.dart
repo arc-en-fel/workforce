@@ -252,7 +252,7 @@ class _AttendanceReportScreenState extends State<AttendanceReportScreen> {
   @override
   void initState() {
     super.initState();
-    _reportService = ReportService(supabase: null);
+    _reportService = ReportService();
     _loadReport();
   }
 
@@ -485,7 +485,7 @@ class _LeaveReportScreenState extends State<LeaveReportScreen> {
   @override
   void initState() {
     super.initState();
-    _reportService = ReportService(supabase: null);
+    _reportService = ReportService();
     _loadReport();
   }
 
@@ -611,7 +611,7 @@ class _PayrollReportScreenState extends State<PayrollReportScreen> {
   @override
   void initState() {
     super.initState();
-    _reportService = ReportService(supabase: null);
+    _reportService = ReportService();
     _loadReport();
   }
 
@@ -746,7 +746,7 @@ class _LoanAdvanceReportScreenState extends State<LoanAdvanceReportScreen>
   @override
   void initState() {
     super.initState();
-    _reportService = ReportService(supabase: null);
+    _reportService = ReportService();
     _tabController = TabController(length: 2, vsync: this);
     _loadReports();
   }
@@ -888,7 +888,7 @@ class _ExpenseReportScreenState extends State<ExpenseReportScreen> {
   @override
   void initState() {
     super.initState();
-    _reportService = ReportService(supabase: null);
+    _reportService = ReportService();
     _loadReport();
   }
 

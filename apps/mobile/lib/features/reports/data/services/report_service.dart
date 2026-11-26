@@ -1,4 +1,5 @@
 /// Report Service - Handles report generation and data fetching
+import 'dart:convert';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:csv/csv.dart';
 import 'package:intl/intl.dart';
