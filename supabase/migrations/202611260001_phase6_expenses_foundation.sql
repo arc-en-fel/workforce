@@ -17,6 +17,7 @@ CREATE TABLE public.expense_categories (
   created_by UUID,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   
+  UNIQUE (company_id, id),
   UNIQUE (company_id, code),
   FOREIGN KEY (company_id) REFERENCES public.companies(id) ON DELETE RESTRICT,
   FOREIGN KEY (company_id, created_by) REFERENCES public.company_memberships(company_id, id)
@@ -87,9 +88,10 @@ CREATE POLICY expense_claims_manager_assigned ON public.expense_claims
     company_id = (SELECT company_id FROM public.auth_cache_v1() LIMIT 1)
     AND (SELECT role FROM public.auth_cache_v1() LIMIT 1) = 'MANAGER'
     AND employee_id IN (
-      SELECT id FROM public.employees
+      SELECT employee_id FROM public.manager_assignments
       WHERE company_id = (SELECT company_id FROM public.auth_cache_v1() LIMIT 1)
-      AND manager_id = (SELECT id FROM public.auth_cache_v1() LIMIT 1)
+      AND manager_membership_id = (SELECT id FROM public.auth_cache_v1() LIMIT 1)
+      AND ended_at IS NULL
     )
   );
 

@@ -29,6 +29,7 @@ CREATE TABLE public.allowance_policies (
   created_by UUID,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   
+  UNIQUE (company_id, id),
   UNIQUE (company_id, code),
   FOREIGN KEY (company_id) REFERENCES public.companies(id) ON DELETE RESTRICT,
   FOREIGN KEY (company_id, created_by) REFERENCES public.company_memberships(company_id, id)

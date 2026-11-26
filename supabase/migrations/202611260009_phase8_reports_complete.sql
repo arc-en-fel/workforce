@@ -43,10 +43,11 @@ BEGIN
     CASE
       WHEN v_actor_role = 'ADMIN' THEN true
       WHEN v_actor_role = 'MANAGER' AND p_target_employee_id IS NOT NULL THEN
-        (SELECT COUNT(*) > 0 FROM public.employees e
-         WHERE e.id = p_target_employee_id
-           AND e.company_id = p_company_id
-           AND e.manager_id = v_actor_id)
+        (SELECT COUNT(*) > 0 FROM public.manager_assignments ma
+         WHERE ma.employee_id = p_target_employee_id
+           AND ma.company_id = p_company_id
+           AND ma.manager_membership_id = v_actor_id
+           AND ma.ended_at IS NULL)
       WHEN v_actor_role = 'EMPLOYEE' AND p_target_employee_id = v_actor_id THEN true
       ELSE false
     END::BOOLEAN,
@@ -142,7 +143,12 @@ BEGIN
   LEFT JOIN auth.users u ON e.id = u.id
   WHERE e.company_id = p_company_id
     AND (p_employee_id IS NULL OR e.id = p_employee_id
-      OR (v_actor_role = 'MANAGER' AND e.manager_id = v_actor_id)
+      OR (v_actor_role = 'MANAGER' AND EXISTS (
+        SELECT 1 FROM public.manager_assignments ma
+        WHERE ma.employee_id = e.id
+        AND ma.company_id = p_company_id
+        AND ma.manager_membership_id = v_actor_id
+        AND ma.ended_at IS NULL))
       OR (v_actor_role = 'EMPLOYEE' AND e.id = v_actor_id))
     AND (p_department IS NULL OR e.department = p_department)
   ORDER BY e.name
@@ -237,7 +243,12 @@ BEGIN
     AND lp.company_id = p_company_id
     AND lp.is_active
     AND (p_employee_id IS NULL OR e.id = p_employee_id
-      OR (v_actor_role = 'MANAGER' AND e.manager_id = v_actor_id)
+      OR (v_actor_role = 'MANAGER' AND EXISTS (
+        SELECT 1 FROM public.manager_assignments ma
+        WHERE ma.employee_id = e.id
+        AND ma.company_id = p_company_id
+        AND ma.manager_membership_id = v_actor_id
+        AND ma.ended_at IS NULL))
       OR (v_actor_role = 'EMPLOYEE' AND e.id = v_actor_id))
     AND (p_leave_type IS NULL OR lp.leave_type = p_leave_type)
   ORDER BY e.name, lp.leave_type
@@ -319,7 +330,12 @@ BEGIN
   LEFT JOIN public.payroll_sheets ps ON ps.employee_id = e.id AND ps.period_id = p_period_id
   WHERE e.company_id = p_company_id
     AND (p_employee_id IS NULL OR e.id = p_employee_id
-      OR (v_actor_role = 'MANAGER' AND e.manager_id = v_actor_id)
+      OR (v_actor_role = 'MANAGER' AND EXISTS (
+        SELECT 1 FROM public.manager_assignments ma
+        WHERE ma.employee_id = e.id
+        AND ma.company_id = p_company_id
+        AND ma.manager_membership_id = v_actor_id
+        AND ma.ended_at IS NULL))
       OR (v_actor_role = 'EMPLOYEE' AND e.id = v_actor_id))
     AND (v_actor_role = 'ADMIN' OR ps.status NOT IN ('DRAFT', 'PENDING_REVIEW'))
   ORDER BY e.name
@@ -387,7 +403,12 @@ BEGIN
   LEFT JOIN auth.users u ON e.id = u.id
   WHERE e.company_id = p_company_id
     AND (p_employee_id IS NULL OR e.id = p_employee_id
-      OR (v_actor_role = 'MANAGER' AND e.manager_id = v_actor_id)
+      OR (v_actor_role = 'MANAGER' AND EXISTS (
+        SELECT 1 FROM public.manager_assignments ma
+        WHERE ma.employee_id = e.id
+        AND ma.company_id = p_company_id
+        AND ma.manager_membership_id = v_actor_id
+        AND ma.ended_at IS NULL))
       OR (v_actor_role = 'EMPLOYEE' AND e.id = v_actor_id))
   ORDER BY e.name
   LIMIT p_limit OFFSET p_offset;
@@ -454,7 +475,12 @@ BEGIN
   LEFT JOIN auth.users u ON e.id = u.id
   WHERE e.company_id = p_company_id
     AND (p_employee_id IS NULL OR e.id = p_employee_id
-      OR (v_actor_role = 'MANAGER' AND e.manager_id = v_actor_id)
+      OR (v_actor_role = 'MANAGER' AND EXISTS (
+        SELECT 1 FROM public.manager_assignments ma
+        WHERE ma.employee_id = e.id
+        AND ma.company_id = p_company_id
+        AND ma.manager_membership_id = v_actor_id
+        AND ma.ended_at IS NULL))
       OR (v_actor_role = 'EMPLOYEE' AND e.id = v_actor_id))
   ORDER BY e.name
   LIMIT p_limit OFFSET p_offset;
@@ -539,7 +565,12 @@ BEGIN
     AND ec.company_id = p_company_id
     AND ec.is_active
     AND (p_employee_id IS NULL OR e.id = p_employee_id
-      OR (v_actor_role = 'MANAGER' AND e.manager_id = v_actor_id)
+      OR (v_actor_role = 'MANAGER' AND EXISTS (
+        SELECT 1 FROM public.manager_assignments ma
+        WHERE ma.employee_id = e.id
+        AND ma.company_id = p_company_id
+        AND ma.manager_membership_id = v_actor_id
+        AND ma.ended_at IS NULL))
       OR (v_actor_role = 'EMPLOYEE' AND e.id = v_actor_id))
     AND (p_category IS NULL OR ec.category_name = p_category)
   ORDER BY e.name, ec.category_name

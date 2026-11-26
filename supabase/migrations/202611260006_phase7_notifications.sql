@@ -361,7 +361,7 @@ BEGIN
   -- Create notification for the employee
   v_title := 'Attendance Recorded';
   v_message := CASE 
-    WHEN NEW.check_out_time IS NOT NULL THEN 'Your check-out has been recorded'
+    WHEN NEW.effective_out IS NOT NULL THEN 'Your check-out has been recorded'
     ELSE 'Your check-in has been recorded'
   END;
 
@@ -558,7 +558,7 @@ BEGIN
     FROM public.company_memberships cm
     WHERE cm.company_id = NEW.company_id
       AND cm.role = 'EMPLOYEE'
-      AND cm.is_active;
+      AND cm.status = 'active';
   END IF;
 
   RETURN NEW;
