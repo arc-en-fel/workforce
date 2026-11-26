@@ -1,0 +1,79 @@
+{
+    "backup_metadata":  {
+                            "backup_filename":  "hosted-backup.sql",
+                            "backup_format":  "SQL dump (plain text)",
+                            "backup_method":  "supabase db dump --remote",
+                            "includes_schema":  true,
+                            "includes_data":  true,
+                            "timestamp":  "2026-11-25T23:56:10+05:30",
+                            "supabase_project_ref":  "ejcfjqxjogcnuwygrmds",
+                            "supabase_project_name":  "payroll",
+                            "supabase_region":  "Oceania (Sydney)",
+                            "database_version":  "PostgreSQL 17"
+                        },
+    "backup_file_info":  {
+                             "file_size_bytes":  396006,
+                             "file_size_human":  "386.7 KB",
+                             "sha256_checksum":  "EA1AB165B3495C49CE9405822A8BE33284275BFA20205FFBB8A1D1165DB0165F",
+                             "copy_statements_count":  75,
+                             "contains_real_data":  true
+                         },
+    "database_statistics":  {
+                                "total_schemas_backed_up":  3,
+                                "public_schema_tables":  40,
+                                "auth_schema_tables":  27,
+                                "app_private_schema_tables":  2,
+                                "total_tables":  69,
+                                "estimated_total_rows":  414,
+                                "key_tables_row_counts":  {
+                                                              "companies":  1,
+                                                              "employees":  4,
+                                                              "attendance_records":  4,
+                                                              "attendance_sessions":  2,
+                                                              "attendance_requests":  2,
+                                                              "attendance_approvals":  2,
+                                                              "audit_events":  31,
+                                                              "auth_users":  3,
+                                                              "employee_invitations":  5,
+                                                              "company_memberships":  3,
+                                                              "manager_assignments":  2
+                                                          }
+                            },
+    "backup_content_verification":  {
+                                        "schema_definitions_included":  true,
+                                        "data_rows_included":  true,
+                                        "functions_included":  true,
+                                        "triggers_included":  true,
+                                        "rls_policies_included":  true,
+                                        "extensions_included":  true,
+                                        "sample_data_verified":  {
+                                                                     "company_name":  "Demo Company",
+                                                                     "company_timezone":  "Asia/Kolkata",
+                                                                     "employee_count":  4,
+                                                                     "user_emails_present":  true
+                                                                 }
+                                    },
+    "backup_validation":  {
+                              "file_exists":  true,
+                              "file_readable":  true,
+                              "contains_sql_header":  true,
+                              "contains_copy_statements":  true,
+                              "contains_function_definitions":  true,
+                              "size_indicates_real_data":  true,
+                              "backup_quality":  "COMPLETE"
+                          },
+    "restoration_notes":  {
+                              "can_restore_to_fresh_database":  true,
+                              "requires_disable_triggers":  true,
+                              "circular_foreign_keys_warning":  "payroll_payments table has circular FK constraints",
+                              "restoration_command":  "psql -h \u003chost\u003e -U postgres -d postgres -f hosted-backup.sql",
+                              "alternative_restoration":  "Use pg_restore with --disable-triggers or use supabase db push"
+                          },
+    "security_notes":  {
+                           "contains_auth_data":  true,
+                           "contains_encrypted_passwords":  true,
+                           "contains_pii":  true,
+                           "contains_financial_data":  false,
+                           "backup_security_recommendation":  "Store backup in encrypted storage, limit access to authorized personnel only"
+                       }
+}

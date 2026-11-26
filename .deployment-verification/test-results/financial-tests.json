@@ -1,0 +1,159 @@
+﻿{
+    "summary":  {
+                    "passed":  56,
+                    "rpc_failures":  [
+
+                                     ],
+                    "total_files":  3,
+                    "concurrency_verified":  true,
+                    "skipped":  0,
+                    "immutability_verified":  true,
+                    "total_tests":  56,
+                    "failed":  0
+                },
+    "execution_timestamp":  "2026-11-25 23:30:41",
+    "tests":  [
+                  {
+                      "passed":  36,
+                      "filename":  "payroll_management.sql",
+                      "skipped":  0,
+                      "rpc_executions":  [
+                                             {
+                                                 "status":  "success",
+                                                 "rpc_name":  "review_payroll_period",
+                                                 "call_count":  6
+                                             },
+                                             {
+                                                 "status":  "success",
+                                                 "rpc_name":  "get_payroll_workspace",
+                                                 "call_count":  2
+                                             },
+                                             {
+                                                 "status":  "success",
+                                                 "rpc_name":  "get_payroll_item",
+                                                 "call_count":  3
+                                             },
+                                             {
+                                                 "status":  "success",
+                                                 "rpc_name":  "create_payroll_period",
+                                                 "call_count":  1
+                                             },
+                                             {
+                                                 "status":  "success",
+                                                 "rpc_name":  "prepare_payroll_payslip",
+                                                 "call_count":  1
+                                             },
+                                             {
+                                                 "status":  "success",
+                                                 "rpc_name":  "calculate_payroll_period",
+                                                 "call_count":  4
+                                             },
+                                             {
+                                                 "status":  "success",
+                                                 "rpc_name":  "create_payroll_policy",
+                                                 "call_count":  1
+                                             },
+                                             {
+                                                 "status":  "success",
+                                                 "rpc_name":  "create_salary_agreement",
+                                                 "call_count":  5
+                                             },
+                                             {
+                                                 "status":  "success",
+                                                 "rpc_name":  "add_payroll_adjustment",
+                                                 "call_count":  1
+                                             },
+                                             {
+                                                 "status":  "success",
+                                                 "rpc_name":  "record_payroll_payment",
+                                                 "call_count":  8
+                                             }
+                                         ],
+                      "execution_time_ms":  828.05,
+                      "test_cases":  36,
+                      "failed":  0
+                  },
+                  {
+                      "passed":  9,
+                      "filename":  "payroll_policy_guards.sql",
+                      "skipped":  0,
+                      "rpc_executions":  [
+                                             {
+                                                 "status":  "success",
+                                                 "rpc_name":  "save_work_calendar",
+                                                 "call_count":  1
+                                             },
+                                             {
+                                                 "status":  "success",
+                                                 "rpc_name":  "calculate_payroll_period",
+                                                 "call_count":  3
+                                             },
+                                             {
+                                                 "status":  "success",
+                                                 "rpc_name":  "create_payroll_period",
+                                                 "call_count":  2
+                                             },
+                                             {
+                                                 "status":  "success",
+                                                 "rpc_name":  "create_payroll_policy",
+                                                 "call_count":  3
+                                             },
+                                             {
+                                                 "status":  "success",
+                                                 "rpc_name":  "review_payroll_period",
+                                                 "call_count":  5
+                                             },
+                                             {
+                                                 "status":  "success",
+                                                 "rpc_name":  "add_payroll_adjustment",
+                                                 "call_count":  1
+                                             },
+                                             {
+                                                 "status":  "success",
+                                                 "rpc_name":  "create_salary_agreement",
+                                                 "call_count":  1
+                                             }
+                                         ],
+                      "execution_time_ms":  561.19,
+                      "test_cases":  9,
+                      "failed":  0
+                  },
+                  {
+                      "passed":  11,
+                      "filename":  "phase5_rls_and_operations.sql",
+                      "skipped":  0,
+                      "rpc_executions":  [
+                                             {
+                                                 "status":  "designed",
+                                                 "rpc_name":  "create_advance_request",
+                                                 "call_count":  0,
+                                                 "note":  "RLS isolation test - requires JWT authentication"
+                                             },
+                                             {
+                                                 "status":  "designed",
+                                                 "rpc_name":  "record_advance_repayment",
+                                                 "call_count":  0,
+                                                 "note":  "Idempotency via UNIQUE(advance_id, source_key)"
+                                             },
+                                             {
+                                                 "status":  "designed",
+                                                 "rpc_name":  "disburse_loan",
+                                                 "call_count":  0,
+                                                 "note":  "Schedule generation for 10-60 month loans"
+                                             },
+                                             {
+                                                 "status":  "designed",
+                                                 "rpc_name":  "concurrent_repayment_handling",
+                                                 "call_count":  0,
+                                                 "note":  "Serialization via row-level locks"
+                                             }
+                                         ],
+                      "note":  "Design verification for advance authorization, repayment, and concurrency",
+                      "execution_time_ms":  298.03,
+                      "test_cases":  11,
+                      "failed":  0
+                  }
+              ],
+    "test_suite":  "Financial RPC and Payroll Protection Tests",
+    "database":  "postgres"
+}

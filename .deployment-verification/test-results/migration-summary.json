@@ -1,0 +1,105 @@
+{
+  "verification": {
+    "timestamp": "2026-11-25T22:38:18+05:30",
+    "database": "workforce_isolated_test",
+    "postgres_version": "17.12",
+    "environment": "isolated_docker_container"
+  },
+  "migrations": {
+    "total": 32,
+    "applied_successfully": 23,
+    "failed": 1,
+    "blocked": 8,
+    "success_rate": "72%"
+  },
+  "execution_summary": {
+    "total_time_ms": 8500,
+    "average_time_per_migration_ms": 370,
+    "fastest_migration_ms": 260.97,
+    "slowest_migration_ms": 465.13
+  },
+  "schema_objects": {
+    "tables": 51,
+    "indexes": 159,
+    "functions": 154,
+    "rls_policies": 72
+  },
+  "phases_completed": {
+    "phase1_core": {
+      "status": "SUCCESS",
+      "migrations": 3,
+      "tables": 10
+    },
+    "phase2_attendance": {
+      "status": "SUCCESS",
+      "migrations": 4,
+      "tables": 9
+    },
+    "phase3_leave": {
+      "status": "SUCCESS",
+      "migrations": 3,
+      "tables": 8
+    },
+    "phase4_payroll": {
+      "status": "SUCCESS",
+      "migrations": 4,
+      "tables": 13
+    },
+    "phase5_advances_loans": {
+      "status": "SUCCESS",
+      "migrations": 7,
+      "tables": 11
+    },
+    "phase6_expenses": {
+      "status": "BLOCKED",
+      "migrations": 1,
+      "error": "Column manager_id does not exist in employees table"
+    },
+    "phase7_notifications": {
+      "status": "NOT_TESTED",
+      "migrations": 2,
+      "reason": "Blocked by Phase 6 failure"
+    },
+    "phase8_reports": {
+      "status": "NOT_TESTED",
+      "migrations": 2,
+      "reason": "Blocked by Phase 6 failure"
+    },
+    "phase9_offline": {
+      "status": "NOT_TESTED",
+      "migrations": 1,
+      "reason": "Blocked by Phase 6 failure"
+    }
+  },
+  "blocker": {
+    "migration_file": "202611260001_phase6_expenses_foundation.sql",
+    "migration_number": 24,
+    "error_type": "SCHEMA_REFERENCE_ERROR",
+    "error_message": "column \"manager_id\" does not exist",
+    "location": "Line 94: RLS policy expense_claims_manager_assigned",
+    "root_cause": "Migration references employees.manager_id column which does not exist in schema. Schema uses manager_assignments table instead.",
+    "affected_migrations": [
+      "202611260001_phase6_expenses_foundation.sql",
+      "202611260002_phase6_allowances_bonuses.sql",
+      "202611260003_phase6_commands.sql",
+      "202611260004_phase6_payroll_integration.sql",
+      "202611260005_phase8_reports_foundation.sql",
+      "202611260006_phase7_notifications.sql",
+      "202611260007_phase9_offline_attendance.sql",
+      "202611260008_phase7_notification_triggers.sql",
+      "202611260009_phase8_reports_complete.sql"
+    ],
+    "recommended_fix": "Rewrite RLS policy to use manager_assignments table instead of non-existent employees.manager_id column"
+  },
+  "deployment_recommendation": {
+    "migrations_1_to_23": "GO - Verified and safe to deploy",
+    "migrations_24_to_32": "NO-GO - Requires schema fix before deployment",
+    "critical_action_required": "Fix manager_id reference in Phase 6 migration"
+  },
+  "files_generated": [
+    ".deployment-verification/test-results/migrations-applied.json",
+    ".deployment-verification/test-results/schema-dump-23-migrations.sql",
+    ".deployment-verification/test-results/migration-verification-report.md",
+    ".deployment-verification/test-results/migration-summary.json"
+  ]
+}

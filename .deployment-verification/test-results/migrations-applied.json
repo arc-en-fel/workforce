@@ -1,0 +1,507 @@
+﻿{
+    "startTime":  "2026-11-25T22:54:26.5100745+05:30",
+    "database":  "workforce_isolated_test",
+    "totalMigrations":  32,
+    "endTime":  "2026-11-25T22:54:37.3780786+05:30",
+    "container":  "workforce_isolated_test",
+    "appliedSuccessfully":  30,
+    "migrations":  [
+                       {
+                           "warnings":  [
+
+                                        ],
+                           "filename":  "202611050001_phase1_schema.sql",
+                           "executionTimeMs":  360.69,
+                           "checksum":  "7552E83761EA91567EC55F882048D48EB303D12C1DC06C972CBD17D448494837",
+                           "error":  null,
+                           "output":  "BEGIN\r\nCREATE SCHEMA\r\nREVOKE\r\nGRANT\r\nALTER DEFAULT PRIVILEGES\r\nALTER DEFAULT PRIVILEGES\r\nCREATE TABLE\r\nCREATE TABLE\r\nCREATE INDEX\r\nCREATE TABLE\r\nCREATE TABLE\r\nCREATE INDEX\r\nCREATE INDEX\r\nCREATE INDEX\r\nCREATE INDEX\r\nCREATE TABLE\r\nCREATE TABLE\r\nCREATE INDEX\r\nCREATE INDEX\r\nCREATE TABLE\r\nCREATE INDEX\r\nCREATE TABLE\r\nCREATE INDEX\r\nCREATE INDEX\r\nCREATE INDEX\r\nCREATE TABLE\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE TRIGGER\r\nCREATE TRIGGER\r\nCREATE FUNCTION\r\nCREATE TRIGGER\r\nALTER TABLE\r\nALTER TABLE\r\nALTER TABLE\r\nALTER TABLE\r\nALTER TABLE\r\nALTER TABLE\r\nALTER TABLE\r\nALTER TABLE\r\nALTER TABLE\r\nCREATE POLICY\r\nCREATE POLICY\r\nCREATE POLICY\r\nCREATE POLICY\r\nCREATE POLICY\r\nCREATE POLICY\r\nCREATE POLICY\r\nCREATE POLICY\r\nREVOKE\r\nGRANT\r\nREVOKE\r\nREVOKE\r\nGRANT\r\nCOMMIT\r\n",
+                           "filepath":  "D:\\pagar_book_clone\\supabase\\migrations\\202611050001_phase1_schema.sql",
+                           "notices":  [
+
+                                       ],
+                           "status":  "success",
+                           "filesize":  12898
+                       },
+                       {
+                           "warnings":  [
+
+                                        ],
+                           "filename":  "202611050002_phase1_commands.sql",
+                           "executionTimeMs":  295.6,
+                           "checksum":  "FCF64D197FE18C4D53B55AB02AF98A469DC016CAF3C70672DC82811BAEA9D3E8",
+                           "error":  null,
+                           "output":  "BEGIN\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nREVOKE\r\nGRANT\r\nREVOKE\r\nGRANT\r\nCOMMIT\r\n",
+                           "filepath":  "D:\\pagar_book_clone\\supabase\\migrations\\202611050002_phase1_commands.sql",
+                           "notices":  [
+
+                                       ],
+                           "status":  "success",
+                           "filesize":  21737
+                       },
+                       {
+                           "warnings":  [
+
+                                        ],
+                           "filename":  "202611050003_phase1_invitations.sql",
+                           "executionTimeMs":  355.71,
+                           "checksum":  "BB35EA1021EDDE8E5731BB2F194806B75BB1FB1C712F988149B7D5F2C81542B9",
+                           "error":  null,
+                           "output":  "BEGIN\r\nCREATE TABLE\r\nALTER TABLE\r\nREVOKE\r\nCREATE FUNCTION\r\nREVOKE\r\nGRANT\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nALTER TABLE\r\nALTER TABLE\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nREVOKE\r\nGRANT\r\nGRANT\r\nGRANT\r\nCOMMIT\r\n",
+                           "filepath":  "D:\\pagar_book_clone\\supabase\\migrations\\202611050003_phase1_invitations.sql",
+                           "notices":  [
+
+                                       ],
+                           "status":  "success",
+                           "filesize":  13121
+                       },
+                       {
+                           "warnings":  [
+
+                                        ],
+                           "filename":  "202611170001_attendance_schema.sql",
+                           "executionTimeMs":  394.01,
+                           "checksum":  "3E5F4D65ECDD381827797A267630AE29EA3074DFA50A36AE69CAA682A938C914",
+                           "error":  null,
+                           "output":  "BEGIN\r\nCREATE TABLE\r\nCREATE TABLE\r\nCREATE TABLE\r\nCREATE TABLE\r\nCREATE INDEX\r\nCREATE TABLE\r\nCREATE TABLE\r\nCREATE INDEX\r\nCREATE TABLE\r\nCREATE INDEX\r\nCREATE INDEX\r\nCREATE TABLE\r\nCREATE TRIGGER\r\nCREATE TRIGGER\r\nDO\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCOMMIT\r\n",
+                           "filepath":  "D:\\pagar_book_clone\\supabase\\migrations\\202611170001_attendance_schema.sql",
+                           "notices":  [
+
+                                       ],
+                           "status":  "success",
+                           "filesize":  12118
+                       },
+                       {
+                           "warnings":  [
+
+                                        ],
+                           "filename":  "202611170002_attendance_commands.sql",
+                           "executionTimeMs":  327.96,
+                           "checksum":  "BF1EAEB4F5848AF4EAC6A0D46D460D6950E0DB5BA323C1275F098E5545A519C4",
+                           "error":  null,
+                           "output":  "BEGIN\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nREVOKE\r\nGRANT\r\nCOMMIT\r\n",
+                           "filepath":  "D:\\pagar_book_clone\\supabase\\migrations\\202611170002_attendance_commands.sql",
+                           "notices":  [
+
+                                       ],
+                           "status":  "success",
+                           "filesize":  16787
+                       },
+                       {
+                           "warnings":  [
+
+                                        ],
+                           "filename":  "202611170003_attendance_queries.sql",
+                           "executionTimeMs":  249.97,
+                           "checksum":  "7475A918CDA60D7BF2BC6B74E74D4F2645F0247DE295C368AA252E565F09E366",
+                           "error":  null,
+                           "output":  "BEGIN\r\nGRANT\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nREVOKE\r\nGRANT\r\nCOMMIT\r\n",
+                           "filepath":  "D:\\pagar_book_clone\\supabase\\migrations\\202611170003_attendance_queries.sql",
+                           "notices":  [
+
+                                       ],
+                           "status":  "success",
+                           "filesize":  8960
+                       },
+                       {
+                           "warnings":  [
+
+                                        ],
+                           "filename":  "202611170004_attendance_gps.sql",
+                           "executionTimeMs":  300.07,
+                           "checksum":  "6ED23D67296A83F0E62E2FDE29E48559450BFC6CE86D601A06ED1EAD0162A5B8",
+                           "error":  null,
+                           "output":  "BEGIN\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nREVOKE\r\nGRANT\r\nCOMMIT\r\n",
+                           "filepath":  "D:\\pagar_book_clone\\supabase\\migrations\\202611170004_attendance_gps.sql",
+                           "notices":  [
+
+                                       ],
+                           "status":  "success",
+                           "filesize":  9151
+                       },
+                       {
+                           "warnings":  [
+
+                                        ],
+                           "filename":  "202611180001_attendance_manual_sessions.sql",
+                           "executionTimeMs":  299.5,
+                           "checksum":  "1C958BB9ED3407FF6BD0B5BBDFD2F3F200DB6AB152AE3F385DDB5D03FFCE227D",
+                           "error":  null,
+                           "output":  "BEGIN\r\nALTER TABLE\r\nCREATE FUNCTION\r\nREVOKE\r\nGRANT\r\nCREATE TABLE\r\nCREATE INDEX\r\nALTER TABLE\r\nREVOKE\r\nGRANT\r\nCREATE POLICY\r\nCREATE FUNCTION\r\nREVOKE\r\nCREATE TRIGGER\r\nALTER TABLE\r\nALTER TABLE\r\nALTER TABLE\r\nALTER TABLE\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nREVOKE\r\nGRANT\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nNOTIFY\r\nCOMMIT\r\n",
+                           "filepath":  "D:\\pagar_book_clone\\supabase\\migrations\\202611180001_attendance_manual_sessions.sql",
+                           "notices":  [
+
+                                       ],
+                           "status":  "success",
+                           "filesize":  30001
+                       },
+                       {
+                           "warnings":  [
+
+                                        ],
+                           "filename":  "202611200001_leave_foundation.sql",
+                           "executionTimeMs":  486.21,
+                           "checksum":  "363126200DB3DA32FCC9D6C0F18679A8CF36069793B4686894753FFD8F2C9EFB",
+                           "error":  null,
+                           "output":  "BEGIN\r\nDO\r\nCREATE TABLE\r\nCREATE TABLE\r\nCREATE TABLE\r\nCREATE TABLE\r\nCREATE TABLE\r\nCREATE TABLE\r\nCREATE TABLE\r\nCREATE INDEX\r\nCREATE INDEX\r\nCREATE TABLE\r\nCREATE INDEX\r\nCREATE TABLE\r\nCREATE INDEX\r\nCREATE TABLE\r\nCREATE TABLE\r\nDO\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE TRIGGER\r\nCREATE FUNCTION\r\nGRANT\r\nREVOKE\r\nCOMMIT\r\n",
+                           "filepath":  "D:\\pagar_book_clone\\supabase\\migrations\\202611200001_leave_foundation.sql",
+                           "notices":  [
+
+                                       ],
+                           "status":  "success",
+                           "filesize":  16590
+                       },
+                       {
+                           "warnings":  [
+
+                                        ],
+                           "filename":  "202611200002_leave_commands.sql",
+                           "executionTimeMs":  271.02,
+                           "checksum":  "36F9635E7183DB50524046FE357920F44C75508E9975E94E2D504BBB4AC43565",
+                           "error":  null,
+                           "output":  "BEGIN\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE TRIGGER\r\nCREATE FUNCTION\r\nCREATE TRIGGER\r\nCREATE INDEX\r\nDO\r\nREVOKE\r\nNOTIFY\r\nCOMMIT\r\n",
+                           "filepath":  "D:\\pagar_book_clone\\supabase\\migrations\\202611200002_leave_commands.sql",
+                           "notices":  [
+
+                                       ],
+                           "status":  "success",
+                           "filesize":  36528
+                       },
+                       {
+                           "warnings":  [
+
+                                        ],
+                           "filename":  "202611200003_leave_documents.sql",
+                           "executionTimeMs":  371.37,
+                           "checksum":  "52BC171966CD6B1ADC42796732376407A6E6C4E197DA7AF321A835580E96B01E",
+                           "error":  null,
+                           "output":  "BEGIN\r\nDO\r\nINSERT 0 1\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE POLICY\r\nCREATE POLICY\r\nCREATE FUNCTION\r\nREVOKE\r\nGRANT\r\nREVOKE\r\nGRANT\r\nCREATE FUNCTION\r\nNOTIFY\r\nCOMMIT\r\n",
+                           "filepath":  "D:\\pagar_book_clone\\supabase\\migrations\\202611200003_leave_documents.sql",
+                           "notices":  [
+
+                                       ],
+                           "status":  "success",
+                           "filesize":  5577
+                       },
+                       {
+                           "warnings":  [
+
+                                        ],
+                           "filename":  "202611200004_payroll_foundation.sql",
+                           "executionTimeMs":  568.09,
+                           "checksum":  "729099D92A862E0A88CBA56C9169E193F558B6C881C564468D5B575E3D7CB47A",
+                           "error":  null,
+                           "output":  "BEGIN\r\nCREATE TABLE\r\nCREATE TABLE\r\nCREATE TABLE\r\nCREATE TABLE\r\nCREATE TABLE\r\nCREATE TABLE\r\nCREATE TABLE\r\nCREATE TABLE\r\nCREATE TABLE\r\nALTER TABLE\r\nCREATE TABLE\r\nCREATE TABLE\r\nCREATE INDEX\r\nCREATE TABLE\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nDO\r\nCREATE FUNCTION\r\nCREATE TRIGGER\r\nREVOKE\r\nGRANT\r\nREVOKE\r\nCOMMIT\r\n",
+                           "filepath":  "D:\\pagar_book_clone\\supabase\\migrations\\202611200004_payroll_foundation.sql",
+                           "notices":  [
+
+                                       ],
+                           "status":  "success",
+                           "filesize":  12391
+                       },
+                       {
+                           "warnings":  [
+
+                                        ],
+                           "filename":  "202611200005_payroll_configuration.sql",
+                           "executionTimeMs":  323.61,
+                           "checksum":  "C71FFD49F51A471CFC8B3AE8E2DDE242FEBBC8B5C943647C61664A1D2A5877F1",
+                           "error":  null,
+                           "output":  "BEGIN\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nDO\r\nCOMMIT\r\n",
+                           "filepath":  "D:\\pagar_book_clone\\supabase\\migrations\\202611200005_payroll_configuration.sql",
+                           "notices":  [
+
+                                       ],
+                           "status":  "success",
+                           "filesize":  12143
+                       },
+                       {
+                           "warnings":  [
+
+                                        ],
+                           "filename":  "202611200006_payroll_calculation.sql",
+                           "executionTimeMs":  315.75,
+                           "checksum":  "964DFB9FC9A8EF67F97E4B2CA93DDDB8CB33A799A5AE094190EA8CEC1F50E229",
+                           "error":  null,
+                           "output":  "BEGIN\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nREVOKE\r\nREVOKE\r\nGRANT\r\nCOMMIT\r\n",
+                           "filepath":  "D:\\pagar_book_clone\\supabase\\migrations\\202611200006_payroll_calculation.sql",
+                           "notices":  [
+
+                                       ],
+                           "status":  "success",
+                           "filesize":  14344
+                       },
+                       {
+                           "warnings":  [
+
+                                        ],
+                           "filename":  "202611200007_payroll_payments_queries.sql",
+                           "executionTimeMs":  309.62,
+                           "checksum":  "112A391D3A5FD71DB18F6BC671C5D1C46369180E343C1A603D5826F3DF642B2F",
+                           "error":  null,
+                           "output":  "BEGIN\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE POLICY\r\nCREATE FUNCTION\r\nDO\r\nINSERT 0 1\r\nCREATE FUNCTION\r\nCREATE POLICY\r\nREVOKE\r\nGRANT\r\nDO\r\nNOTIFY\r\nCOMMIT\r\n",
+                           "filepath":  "D:\\pagar_book_clone\\supabase\\migrations\\202611200007_payroll_payments_queries.sql",
+                           "notices":  [
+
+                                       ],
+                           "status":  "success",
+                           "filesize":  9821
+                       },
+                       {
+                           "warnings":  [
+
+                                        ],
+                           "filename":  "202611200008_advances_foundation.sql",
+                           "executionTimeMs":  365.87,
+                           "checksum":  "174C623A219A541BE4A1E38E791E8AA1D0F5FA6010B0A31DBA0E4F7C13F26699",
+                           "error":  null,
+                           "output":  "BEGIN\r\nCREATE TABLE\r\nCREATE INDEX\r\nALTER TABLE\r\nCREATE POLICY\r\nCREATE POLICY\r\nCREATE TABLE\r\nCREATE INDEX\r\nCREATE INDEX\r\nCREATE INDEX\r\nALTER TABLE\r\nCREATE POLICY\r\nCREATE POLICY\r\nCREATE POLICY\r\nCREATE POLICY\r\nCREATE POLICY\r\nCREATE POLICY\r\nCREATE TABLE\r\nCREATE INDEX\r\nALTER TABLE\r\nCREATE POLICY\r\nCREATE POLICY\r\nCREATE POLICY\r\nCOMMIT\r\n",
+                           "filepath":  "D:\\pagar_book_clone\\supabase\\migrations\\202611200008_advances_foundation.sql",
+                           "notices":  [
+
+                                       ],
+                           "status":  "success",
+                           "filesize":  10834
+                       },
+                       {
+                           "warnings":  [
+
+                                        ],
+                           "filename":  "202611200009_advances_ledger.sql",
+                           "executionTimeMs":  364.39,
+                           "checksum":  "95D93F9744C3BA90B7CDD39231F441BCDF0F5CA59E265852791B05C0865A3F92",
+                           "error":  null,
+                           "output":  "BEGIN\r\nCREATE TABLE\r\nCREATE INDEX\r\nCREATE INDEX\r\nCREATE INDEX\r\nALTER TABLE\r\nCREATE POLICY\r\nCREATE POLICY\r\nCREATE POLICY\r\nCREATE TABLE\r\nCREATE INDEX\r\nCREATE INDEX\r\nALTER TABLE\r\nCREATE POLICY\r\nCOMMIT\r\n",
+                           "filepath":  "D:\\pagar_book_clone\\supabase\\migrations\\202611200009_advances_ledger.sql",
+                           "notices":  [
+
+                                       ],
+                           "status":  "success",
+                           "filesize":  4752
+                       },
+                       {
+                           "warnings":  [
+
+                                        ],
+                           "filename":  "202611200010_loans_foundation.sql",
+                           "executionTimeMs":  391.98,
+                           "checksum":  "93912EC3C38BD988366A738E5F5624D1E7DD4885778532524EC8A0166E3FE6C9",
+                           "error":  null,
+                           "output":  "BEGIN\r\nCREATE TABLE\r\nCREATE INDEX\r\nALTER TABLE\r\nCREATE POLICY\r\nCREATE POLICY\r\nCREATE TABLE\r\nCREATE INDEX\r\nCREATE INDEX\r\nCREATE INDEX\r\nALTER TABLE\r\nCREATE POLICY\r\nCREATE POLICY\r\nCREATE POLICY\r\nCREATE POLICY\r\nCREATE POLICY\r\nCREATE TABLE\r\nCREATE INDEX\r\nCREATE INDEX\r\nALTER TABLE\r\nCREATE POLICY\r\nCREATE POLICY\r\nCOMMIT\r\n",
+                           "filepath":  "D:\\pagar_book_clone\\supabase\\migrations\\202611200010_loans_foundation.sql",
+                           "notices":  [
+
+                                       ],
+                           "status":  "success",
+                           "filesize":  11273
+                       },
+                       {
+                           "warnings":  [
+
+                                        ],
+                           "filename":  "202611200011_loans_ledger.sql",
+                           "executionTimeMs":  344.89,
+                           "checksum":  "0B8CA7B6EC50DE8F3A3B8201EFEA111D62CCD5C79E5C1683A382758C962AE9C3",
+                           "error":  null,
+                           "output":  "BEGIN\r\nCREATE TABLE\r\nCREATE INDEX\r\nCREATE INDEX\r\nCREATE INDEX\r\nALTER TABLE\r\nCREATE POLICY\r\nCREATE POLICY\r\nCREATE POLICY\r\nCREATE TABLE\r\nCREATE INDEX\r\nCREATE INDEX\r\nALTER TABLE\r\nCREATE POLICY\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCOMMIT\r\n",
+                           "filepath":  "D:\\pagar_book_clone\\supabase\\migrations\\202611200011_loans_ledger.sql",
+                           "notices":  [
+
+                                       ],
+                           "status":  "success",
+                           "filesize":  6444
+                       },
+                       {
+                           "warnings":  [
+
+                                        ],
+                           "filename":  "202611200012_payroll_advances_loans_integration.sql",
+                           "executionTimeMs":  299.09,
+                           "checksum":  "6840661C52494FFA3335A4D866A4034BF4733A5DFC6E3B169DC9BF96EC6F4FF1",
+                           "error":  null,
+                           "output":  "BEGIN\r\nALTER TABLE\r\nALTER TABLE\r\nALTER TABLE\r\nCREATE INDEX\r\nCREATE INDEX\r\nCREATE INDEX\r\nCREATE INDEX\r\nCOMMIT\r\n",
+                           "filepath":  "D:\\pagar_book_clone\\supabase\\migrations\\202611200012_payroll_advances_loans_integration.sql",
+                           "notices":  [
+
+                                       ],
+                           "status":  "success",
+                           "filesize":  2079
+                       },
+                       {
+                           "warnings":  [
+
+                                        ],
+                           "filename":  "202611200013_advances_commands.sql",
+                           "executionTimeMs":  284.45,
+                           "checksum":  "DE68283B8B3A75A14CC1DBD8EA07E7F9D7CF671D3DD1CE1D8294C15E30EB0FD6",
+                           "error":  null,
+                           "output":  "BEGIN\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCOMMIT\r\n",
+                           "filepath":  "D:\\pagar_book_clone\\supabase\\migrations\\202611200013_advances_commands.sql",
+                           "notices":  [
+
+                                       ],
+                           "status":  "success",
+                           "filesize":  13968
+                       },
+                       {
+                           "warnings":  [
+
+                                        ],
+                           "filename":  "202611200014_loans_commands.sql",
+                           "executionTimeMs":  285.63,
+                           "checksum":  "DF40684B9911E3022935525E211221FC0AC7B560B5A0E7CD70B554AFC116E231",
+                           "error":  null,
+                           "output":  "BEGIN\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCOMMIT\r\n",
+                           "filepath":  "D:\\pagar_book_clone\\supabase\\migrations\\202611200014_loans_commands.sql",
+                           "notices":  [
+
+                                       ],
+                           "status":  "success",
+                           "filesize":  15969
+                       },
+                       {
+                           "warnings":  [
+
+                                        ],
+                           "filename":  "202611200015_phase5_fixes.sql",
+                           "executionTimeMs":  358.86,
+                           "checksum":  "9E0419CE46A74C1FC33929245C051D81F171BB9B9EFCC394699CF7408773BA70",
+                           "error":  null,
+                           "output":  "BEGIN\r\nCREATE TABLE\r\nCREATE INDEX\r\nALTER TABLE\r\nCREATE POLICY\r\nCREATE POLICY\r\nCREATE POLICY\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nREVOKE\r\nGRANT\r\nREVOKE\r\nCOMMIT\r\n",
+                           "filepath":  "D:\\pagar_book_clone\\supabase\\migrations\\202611200015_phase5_fixes.sql",
+                           "notices":  [
+
+                                       ],
+                           "status":  "success",
+                           "filesize":  14168
+                       },
+                       {
+                           "warnings":  [
+
+                                        ],
+                           "filename":  "202611260001_phase6_expenses_foundation.sql",
+                           "executionTimeMs":  410.37,
+                           "checksum":  "941706FCF558C0DE68E958420B020CF85B52641FE28D4141901622C8C4B9AE82",
+                           "error":  null,
+                           "output":  "BEGIN\r\nCREATE TABLE\r\nCREATE INDEX\r\nALTER TABLE\r\nCREATE POLICY\r\nCREATE POLICY\r\nCREATE TABLE\r\nCREATE INDEX\r\nCREATE INDEX\r\nCREATE INDEX\r\nALTER TABLE\r\nCREATE POLICY\r\nCREATE POLICY\r\nCREATE POLICY\r\nCREATE TABLE\r\nCREATE INDEX\r\nCREATE INDEX\r\nALTER TABLE\r\nCREATE POLICY\r\nCREATE TABLE\r\nCREATE INDEX\r\nCREATE INDEX\r\nCOMMIT\r\n",
+                           "filepath":  "D:\\pagar_book_clone\\supabase\\migrations\\202611260001_phase6_expenses_foundation.sql",
+                           "notices":  [
+
+                                       ],
+                           "status":  "success",
+                           "filesize":  6295
+                       },
+                       {
+                           "warnings":  [
+
+                                        ],
+                           "filename":  "202611260002_phase6_allowances_bonuses.sql",
+                           "executionTimeMs":  394.68,
+                           "checksum":  "F9C9C3FF85A4AD5E3330DE624B0FDDF14FC9B0A2B63E99C96589B61B476C37CD",
+                           "error":  null,
+                           "output":  "BEGIN\r\nCREATE TABLE\r\nCREATE INDEX\r\nALTER TABLE\r\nCREATE POLICY\r\nCREATE TABLE\r\nCREATE INDEX\r\nCREATE INDEX\r\nCREATE INDEX\r\nALTER TABLE\r\nCREATE POLICY\r\nCREATE TABLE\r\nCREATE INDEX\r\nCREATE INDEX\r\nALTER TABLE\r\nCREATE POLICY\r\nCREATE POLICY\r\nCREATE TABLE\r\nCREATE INDEX\r\nCREATE INDEX\r\nALTER TABLE\r\nCREATE POLICY\r\nCOMMIT\r\n",
+                           "filepath":  "D:\\pagar_book_clone\\supabase\\migrations\\202611260002_phase6_allowances_bonuses.sql",
+                           "notices":  [
+
+                                       ],
+                           "status":  "success",
+                           "filesize":  6829
+                       },
+                       {
+                           "warnings":  [
+
+                                        ],
+                           "filename":  "202611260003_phase6_commands.sql",
+                           "executionTimeMs":  317.33,
+                           "checksum":  "785A6068E777EC04093C004D1F707D287E24DEB16F98E799F8AF83BB15660CF8",
+                           "error":  null,
+                           "output":  "BEGIN\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCOMMIT\r\n",
+                           "filepath":  "D:\\pagar_book_clone\\supabase\\migrations\\202611260003_phase6_commands.sql",
+                           "notices":  [
+
+                                       ],
+                           "status":  "success",
+                           "filesize":  11529
+                       },
+                       {
+                           "warnings":  [
+
+                                        ],
+                           "filename":  "202611260004_phase6_payroll_integration.sql",
+                           "executionTimeMs":  261.9,
+                           "checksum":  "1C67AE346E35B44A53D8E7E716BEC7ED0997E418E40955A5F387292C8E7A7ED8",
+                           "error":  null,
+                           "output":  "BEGIN\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCOMMIT\r\n",
+                           "filepath":  "D:\\pagar_book_clone\\supabase\\migrations\\202611260004_phase6_payroll_integration.sql",
+                           "notices":  [
+
+                                       ],
+                           "status":  "success",
+                           "filesize":  8062
+                       },
+                       {
+                           "warnings":  [
+
+                                        ],
+                           "filename":  "202611260005_phase8_reports_foundation.sql",
+                           "executionTimeMs":  260.37,
+                           "checksum":  "C31520F52A0D41B1062E605BBB64B7356DC4EBA0E7CD0137507733F5FD919CC4",
+                           "error":  null,
+                           "output":  "BEGIN\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCOMMIT\r\n",
+                           "filepath":  "D:\\pagar_book_clone\\supabase\\migrations\\202611260005_phase8_reports_foundation.sql",
+                           "notices":  [
+
+                                       ],
+                           "status":  "success",
+                           "filesize":  9870
+                       },
+                       {
+                           "warnings":  [
+
+                                        ],
+                           "filename":  "202611260006_phase7_notifications.sql",
+                           "executionTimeMs":  364.74,
+                           "checksum":  "6DDAB64CE0649E5D8AA9F6921DC045F7249F48F6CDDD92DA5C6A4B573ABD1870",
+                           "error":  null,
+                           "output":  "BEGIN\r\nCREATE TABLE\r\nCREATE INDEX\r\nCREATE INDEX\r\nCREATE INDEX\r\nALTER TABLE\r\nCREATE POLICY\r\nCREATE POLICY\r\nCREATE TABLE\r\nCREATE INDEX\r\nCREATE INDEX\r\nALTER TABLE\r\nCREATE POLICY\r\nCREATE POLICY\r\nCREATE TABLE\r\nCREATE INDEX\r\nALTER TABLE\r\nCREATE POLICY\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCOMMIT\r\n",
+                           "filepath":  "D:\\pagar_book_clone\\supabase\\migrations\\202611260006_phase7_notifications.sql",
+                           "notices":  [
+
+                                       ],
+                           "status":  "success",
+                           "filesize":  16476
+                       },
+                       {
+                           "warnings":  [
+
+                                        ],
+                           "filename":  "202611260007_phase9_offline_attendance.sql",
+                           "executionTimeMs":  432.03,
+                           "checksum":  "274FDA56C24C747AD8A47CF57C06B2440FC99DA2919787676B19BA3B8812A5D5",
+                           "error":  null,
+                           "output":  "BEGIN\r\nCREATE TABLE\r\nCREATE INDEX\r\nCREATE INDEX\r\nCREATE INDEX\r\nALTER TABLE\r\nCREATE POLICY\r\nCREATE POLICY\r\nCREATE TABLE\r\nCREATE INDEX\r\nCREATE INDEX\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCREATE FUNCTION\r\nCOMMIT\r\n",
+                           "filepath":  "D:\\pagar_book_clone\\supabase\\migrations\\202611260007_phase9_offline_attendance.sql",
+                           "notices":  [
+
+                                       ],
+                           "status":  "success",
+                           "filesize":  7778
+                       },
+                       {
+                           "warnings":  [
+
+                                        ],
+                           "filename":  "202611260008_phase7_notification_triggers.sql",
+                           "executionTimeMs":  277.62,
+                           "checksum":  "8AFD63FFC783195CE2228736303E18BCC59BFE84325A07F0A898B990F8EA245D",
+                           "error":  "psql:/tmp/202611260008_phase7_notification_triggers.sql:16: NOTICE:  trigger \"notify_attendance_trigger\" for relation \"attendance_records\" does not exist, skipping",
+                           "output":  "",
+                           "filepath":  "D:\\pagar_book_clone\\supabase\\migrations\\202611260008_phase7_notification_triggers.sql",
+                           "notices":  [
+
+                                       ],
+                           "status":  "failed",
+                           "filesize":  2580
+                       }
+                   ],
+    "failed":  1
+}
